@@ -1,0 +1,1773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Rock, Meet Rock — the riverside science of hitting a thrown stone with a thrown stone</title>
+<meta name="description" content="An interactive, riverside-themed explainer on the absurd difficulty of hitting a rock in mid-air with a second rock — genetics, statistics, and the methods that actually help." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+<style>
+/* ============================================================================
+   Rock, Meet Rock — riverside-on-a-sunny-day theme
+   ========================================================================== */
+:root{
+  --sky-top:#7ec8f0; --sky-mid:#aee3f5; --sky-low:#ffe9b8;
+  --sun:#ffd56b; --sun-hot:#ffb13b;
+  --water:#2a9fb8; --water-deep:#0d6e87;
+  --reed:#3f9c5a; --wood:#c79a5b; --wood-dark:#9c6f3a;
+  --sand:#f3e2bd;
+  --ink:#173a4a; --ink-soft:#3c6173;
+  --paper:#fbf3e4; --paper-2:#fff;
+  --accent:#ff7a59; --accent-2:#1f9e8e;
+  --shadow:0 14px 40px rgba(13,60,80,.16);
+  --shadow-sm:0 6px 18px rgba(13,60,80,.12);
+  --radius:20px;
+  --font-display:"Fredoka",system-ui,sans-serif;
+  --font-body:"Nunito",system-ui,sans-serif;
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; font-family:var(--font-body); color:var(--ink);
+  background:
+    radial-gradient(1200px 500px at 80% -10%, #fff5d6 0%, transparent 60%),
+    linear-gradient(180deg,#eaf7fb 0%, #f4fbf6 40%, #fbf6e6 100%);
+  line-height:1.6; -webkit-font-smoothing:antialiased;
+}
+em{font-style:normal;color:var(--accent);font-weight:700}
+strong{color:var(--ink)}
+h1,h2,h3{font-family:var(--font-display);line-height:1.1;color:var(--ink)}
+code{background:#173a4a12;padding:.1em .4em;border-radius:6px;font-size:.9em}
+
+/* ---------- HERO ---------- */
+.hero{position:relative;height:min(92vh,820px);overflow:hidden;
+  display:flex;align-items:center;}
+#hero-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero-overlay{position:relative;z-index:2;max-width:780px;margin:0 auto;
+  padding:0 28px;text-align:center;
+  text-shadow:0 2px 18px rgba(8,40,55,.28)}
+.kicker{font-family:var(--font-display);letter-spacing:.06em;text-transform:uppercase;
+  font-size:.95rem;color:#0c4a5e;font-weight:600;margin:0 0 .4rem;
+  background:rgba(255,255,255,.55);display:inline-block;padding:.3em 1em;border-radius:999px;
+  text-shadow:none;backdrop-filter:blur(3px)}
+.hero h1{font-size:clamp(2.8rem,10vw,6.4rem);margin:.1em 0;color:#fff;font-weight:700;
+  letter-spacing:-.01em;line-height:.98}
+.subtitle{font-size:clamp(1.05rem,2.2vw,1.4rem);color:#0c3142;max-width:42ch;margin:1rem auto 1.6rem;
+  font-weight:600}
+.scroll-cue{display:inline-block;font-family:var(--font-display);font-weight:600;
+  color:#0c3142;background:rgba(255,255,255,.8);padding:.7em 1.5em;border-radius:999px;
+  text-decoration:none;box-shadow:var(--shadow-sm);text-shadow:none;
+  transition:transform .2s, box-shadow .2s}
+.scroll-cue:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+
+/* ---------- SECTIONS ---------- */
+main{max-width:1120px;margin:0 auto;padding:0 22px}
+.section{padding:5.5rem 0 3rem}
+.section.tinted{position:relative}
+.section.tinted::before{content:"";position:absolute;inset:2rem -50vw;left:50%;transform:translateX(-50%);
+  width:100vw;background:linear-gradient(180deg,#ffffffcc,#f0f9fbcc);border-radius:40px;z-index:-1;
+  box-shadow:inset 0 1px 0 #fff, 0 20px 60px rgba(13,60,80,.06)}
+.section-head{max-width:680px;margin-bottom:2rem}
+.section-head h2{font-size:clamp(1.8rem,4vw,2.7rem);margin:0 0 .5rem}
+.section-head p{font-size:1.1rem;color:var(--ink-soft);margin:0}
+.aside{max-width:680px;color:var(--ink-soft);font-size:1.05rem;margin:1.6rem 0 0;
+  border-left:4px solid var(--sun-hot);padding-left:1rem}
+
+/* ---------- ARENA ---------- */
+.arena-wrap{position:relative;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);
+  background:#bfe7f2}
+#arena-canvas{display:block;width:100%;height:auto;aspect-ratio:16/9}
+.arena-hud{position:absolute;top:14px;left:14px;display:flex;gap:10px;flex-wrap:wrap}
+.hud-stat{background:rgba(255,255,255,.82);backdrop-filter:blur(6px);border-radius:14px;
+  padding:.45rem .8rem;min-width:74px;text-align:center;box-shadow:var(--shadow-sm)}
+.hud-stat span{display:block;font-family:var(--font-display);font-weight:700;font-size:1.4rem;color:var(--ink);line-height:1}
+.hud-stat label{font-size:.7rem;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft);font-weight:700}
+.arena-flash{position:absolute;inset:0;pointer-events:none;display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-display);font-weight:700;font-size:clamp(2rem,8vw,5rem);
+  color:#fff;text-shadow:0 4px 24px rgba(255,120,40,.8);opacity:0;transition:opacity .15s, transform .15s;
+  transform:scale(.6)}
+.arena-flash.show{opacity:1;transform:scale(1)}
+
+.arena-controls{margin-top:1.2rem;display:flex;flex-direction:column;gap:1rem}
+.mode-toggle{display:inline-flex;background:#173a4a12;border-radius:999px;padding:4px;align-self:flex-start}
+.mode-btn{background:transparent;box-shadow:none;padding:.5em 1.1em}
+.mode-btn.active{background:#fff;box-shadow:var(--shadow-sm)}
+.mode-hint{margin:.2rem 0 .4rem;color:var(--ink-soft);font-weight:600;max-width:60ch}
+#play-panel,#watch-panel{display:flex;flex-direction:column;gap:1rem}
+.thrower-picker{display:flex;gap:10px;flex-wrap:wrap}
+.pick{display:flex;align-items:center;gap:.5rem;border:2px solid transparent;background:var(--paper-2);
+  border-radius:999px;padding:.4rem .9rem .4rem .5rem;cursor:pointer;box-shadow:var(--shadow-sm);
+  font-weight:700;color:var(--ink-soft);transition:.18s;font-family:var(--font-body)}
+.pick .av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:1.1rem;color:#fff}
+.pick.active{color:var(--ink);transform:translateY(-2px)}
+.pick.active{border-color:currentColor}
+.control-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.sliders{gap:24px}
+.slider{display:flex;flex-direction:column;gap:.2rem;min-width:260px;flex:1}
+.slider>span{font-weight:700;display:flex;justify-content:space-between;align-items:baseline}
+.slider small{font-weight:700;color:var(--accent)}
+.slider .hint{font-weight:600;color:var(--ink-soft);font-size:.82rem}
+input[type=range]{-webkit-appearance:none;appearance:none;height:8px;border-radius:999px;
+  background:linear-gradient(90deg,var(--accent-2),var(--sun));outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;
+  background:#fff;border:3px solid var(--accent);box-shadow:var(--shadow-sm);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;
+  border:3px solid var(--accent);box-shadow:var(--shadow-sm);cursor:pointer}
+
+/* ---------- BUTTONS ---------- */
+.btn{font-family:var(--font-display);font-weight:600;font-size:1rem;border:none;cursor:pointer;
+  padding:.7em 1.3em;border-radius:999px;background:var(--paper-2);color:var(--ink);
+  box-shadow:var(--shadow-sm);transition:transform .15s, box-shadow .15s, background .15s}
+.btn:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.btn:active{transform:translateY(0)}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--sun-hot));color:#fff}
+.btn-ghost{background:transparent;box-shadow:none;border:2px solid #173a4a22;color:var(--ink-soft)}
+.btn.running{background:linear-gradient(135deg,var(--accent-2),#34c0a8);color:#fff}
+
+/* ---------- CARDS ---------- */
+.card-grid{display:grid;gap:18px}
+.card-grid.four{grid-template-columns:repeat(4,1fr)}
+.card-grid.three{grid-template-columns:repeat(3,1fr)}
+.mini-card{background:var(--paper-2);border-radius:var(--radius);padding:1.3rem;box-shadow:var(--shadow-sm);
+  border:1px solid #fff}
+.mini-card h3{margin:.3rem 0 .4rem;font-size:1.15rem}
+.mini-card p{margin:0;color:var(--ink-soft);font-size:.96rem}
+.mini-ico{font-size:2rem;line-height:1}
+
+/* ---------- CAST ---------- */
+.cast-toolbar{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:1.4rem;align-items:center}
+.team-toggle{display:inline-flex;background:#173a4a12;border-radius:999px;padding:4px}
+.team-btn{background:transparent;box-shadow:none;padding:.5em 1.1em}
+.team-btn.active{background:#fff;box-shadow:var(--shadow-sm)}
+.cast-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
+.cast-card{background:var(--paper-2);border-radius:var(--radius);padding:1.2rem;box-shadow:var(--shadow-sm);
+  border-top:5px solid var(--c);transition:.2s;position:relative;overflow:hidden}
+.cast-card.dim{opacity:.4;filter:saturate(.5)}
+.cast-card .who{display:flex;align-items:center;gap:.6rem;margin-bottom:.5rem}
+.cast-card .ava{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:1.4rem;
+  background:var(--c);color:#fff;flex:none}
+.cast-card .who h3{margin:0;font-size:1.2rem}
+.cast-card .who small{display:block;color:var(--ink-soft);font-weight:700;font-size:.8rem}
+.cast-card .desc{font-size:.9rem;color:var(--ink-soft);min-height:3.2em;margin:.2rem 0 .8rem}
+.stat-bar{display:grid;grid-template-columns:74px 1fr 38px;align-items:center;gap:8px;margin:.32rem 0;font-size:.78rem}
+.stat-bar label{color:var(--ink-soft);font-weight:700;text-align:right}
+.stat-bar .track{height:8px;border-radius:999px;background:#173a4a14;overflow:hidden}
+.stat-bar .fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--c),var(--sun))}
+.stat-bar .val{font-weight:800;color:var(--ink);text-align:left}
+.cast-card .verdict{margin-top:.7rem;font-weight:800;font-size:.95rem;color:var(--c)}
+
+/* ---------- STATS ---------- */
+.stats-layout{display:grid;grid-template-columns:1.05fr .95fr;gap:24px;align-items:start}
+.stats-table-wrap{overflow-x:auto;background:var(--paper-2);border-radius:var(--radius);box-shadow:var(--shadow-sm)}
+.stats-table{width:100%;border-collapse:collapse;font-size:.95rem}
+.stats-table th,.stats-table td{padding:.8rem 1rem;text-align:left}
+.stats-table thead th{font-family:var(--font-display);font-weight:600;color:var(--ink-soft);font-size:.82rem;
+  text-transform:uppercase;letter-spacing:.03em;border-bottom:2px solid #173a4a18}
+.stats-table tbody tr{border-bottom:1px solid #173a4a0f}
+.stats-table tbody tr:last-child{border-bottom:none}
+.stats-table .nm{display:flex;align-items:center;gap:.5rem;font-weight:800}
+.stats-table .dot{width:14px;height:14px;border-radius:50%;flex:none}
+.stats-table .big{font-family:var(--font-display);font-weight:700;font-size:1.05rem}
+.unreach{color:#b23a48;font-weight:800}
+.chart-card{background:var(--paper-2);border-radius:var(--radius);padding:1.2rem;box-shadow:var(--shadow-sm)}
+.chart-card h3{margin:0 0 .6rem;font-size:1.15rem}
+.chart-card canvas{width:100%;height:auto;display:block}
+.chart-legend{font-size:.82rem;color:var(--ink-soft);margin:.7rem 0 0;display:flex;flex-wrap:wrap;gap:.4rem 1rem}
+.chart-legend .lg{display:inline-flex;align-items:center;gap:.35rem;font-weight:700}
+.chart-legend .lg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+
+/* ---------- METHODS ---------- */
+.methods-layout,.team-layout{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+.methods-panel{background:var(--paper-2);border-radius:var(--radius);padding:1.3rem;box-shadow:var(--shadow-sm)}
+.picker-label{font-weight:800;display:block;margin-bottom:1rem}
+.picker-label select{font-family:var(--font-body);font-weight:700;font-size:1rem;padding:.4em .8em;
+  border-radius:12px;border:2px solid #173a4a22;background:#fff;color:var(--ink);margin-left:.5em}
+.method-chips{display:flex;flex-direction:column;gap:10px}
+.chip{display:flex;gap:.8rem;align-items:flex-start;text-align:left;border:2px solid #173a4a18;background:#fff;
+  border-radius:16px;padding:.7rem .9rem;cursor:pointer;transition:.16s;font-family:var(--font-body)}
+.chip:hover{border-color:var(--accent-2)}
+.chip.on{border-color:var(--accent-2);background:linear-gradient(135deg,#eafaf6,#fff);box-shadow:var(--shadow-sm)}
+.chip .cico{font-size:1.5rem;flex:none}
+.chip .ctxt b{display:block;font-size:1rem}
+.chip .ctxt span{font-size:.84rem;color:var(--ink-soft)}
+.chip .ctick{margin-left:auto;width:24px;height:24px;border-radius:50%;border:2px solid #173a4a30;flex:none;
+  display:grid;place-items:center;color:#fff;font-weight:900;font-size:.9rem}
+.chip.on .ctick{background:var(--accent-2);border-color:var(--accent-2)}
+.method-summary{margin-top:1.1rem;padding:1rem;border-radius:16px;background:linear-gradient(135deg,#fff7e6,#fff);
+  font-weight:700;border:1px dashed #ffb13b88}
+.method-summary b{color:var(--accent)}
+
+/* ---------- TEAM ---------- */
+.team-readout{background:var(--paper-2);border-radius:var(--radius);padding:1.4rem;box-shadow:var(--shadow-sm)}
+.team-readout .row{display:flex;justify-content:space-between;align-items:center;padding:.7rem 0;border-bottom:1px solid #173a4a12}
+.team-readout .row:last-child{border-bottom:none}
+.team-readout .lab{font-weight:800}
+.team-readout .lab small{display:block;font-weight:600;color:var(--ink-soft)}
+.team-readout .num{font-family:var(--font-display);font-weight:700;font-size:1.6rem;color:var(--accent-2)}
+
+/* ---------- FOOTER ---------- */
+.site-footer{max-width:1120px;margin:3rem auto 0;padding:2.5rem 22px;color:var(--ink-soft);
+  border-top:1px solid #173a4a18;text-align:center}
+.site-footer .muted{opacity:.7;font-size:.9rem}
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width:880px){
+  .card-grid.four{grid-template-columns:repeat(2,1fr)}
+  .card-grid.three{grid-template-columns:1fr}
+  .stats-layout,.methods-layout,.team-layout{grid-template-columns:1fr}
+}
+@media (max-width:520px){
+  .card-grid.four{grid-template-columns:1fr}
+  .section{padding:4rem 0 2rem}
+  .hud-stat{min-width:60px;padding:.35rem .5rem}
+  .hud-stat span{font-size:1.1rem}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+}
+
+</style>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪨</text></svg>" />
+</head>
+<body>
+
+<!-- ===================== HERO ===================== -->
+<header class="hero">
+  <canvas id="hero-canvas" aria-hidden="true"></canvas>
+  <div class="hero-overlay">
+    <p class="kicker">An interactive riverside experiment ☀️</p>
+    <h1>Rock, Meet Rock</h1>
+    <p class="subtitle">
+      One stone is already arcing over the river. Now throw a second one and
+      <em>hit it in mid&#8209;air</em>. This is a small story about why that is so
+      gloriously hard — told with real physics, real statistics, and five very
+      different people standing on the swim mats.
+    </p>
+    <a class="scroll-cue" href="#arena">Step onto the mats ↓</a>
+  </div>
+</header>
+
+<main>
+
+<!-- ===================== ARENA ===================== -->
+<section id="arena" class="section">
+  <div class="section-head">
+    <h2>1 · The throw, live</h2>
+    <p>
+      Your friend lobs <strong>Rock&nbsp;#1</strong> high across the river. A
+      beat later you fling <strong>Rock&nbsp;#2</strong> from the mats, trying to
+      catch it in the air. Every throw below is a <em>real</em> simulated throw —
+      same physics, same random wobble in your arm. Watch how rarely two rocks
+      actually meet.
+    </p>
+  </div>
+
+  <div class="arena-wrap">
+    <canvas id="arena-canvas"></canvas>
+    <div class="arena-hud">
+      <div class="hud-stat"><span id="hud-throws">0</span><label>throws</label></div>
+      <div class="hud-stat"><span id="hud-hits">0</span><label>hits</label></div>
+      <div class="hud-stat"><span id="hud-rate">0%</span><label>hit rate</label></div>
+      <div class="hud-stat"><span id="hud-closest">—</span><label>best near-miss</label></div>
+    </div>
+    <div id="arena-flash" class="arena-flash"></div>
+  </div>
+
+  <div class="arena-controls">
+    <div class="mode-toggle">
+      <button class="btn mode-btn active" data-mode="play">🎮 You aim it</button>
+      <button class="btn mode-btn" data-mode="watch">👀 Watch a thrower</button>
+    </div>
+
+    <!-- PLAY MODE: aim rock #2 yourself -->
+    <div id="play-panel">
+      <p class="mode-hint">Line up the orange arc with the falling stone — then nail the <em>timing</em>. The dot shows where Rock&nbsp;#1 will be the instant you let go.</p>
+      <div class="control-row sliders">
+        <label class="slider"><span>Throwing power <small id="lab-power">24&nbsp;m/s</small></span>
+          <input id="aim-power" type="range" min="10" max="34" step="0.5" value="24" /></label>
+        <label class="slider"><span>Launch angle <small id="lab-angle">52°</small></span>
+          <input id="aim-angle" type="range" min="15" max="80" step="1" value="52" /></label>
+        <label class="slider"><span>Release delay <small id="lab-delay">0.45&nbsp;s</small></span>
+          <input id="aim-delay" type="range" min="0" max="1.6" step="0.02" value="0.45" /></label>
+      </div>
+      <div class="control-row">
+        <button id="btn-launch" class="btn btn-primary">🪨 Throw rock #2</button>
+        <button id="btn-perfect" class="btn btn-ghost">✨ Show me a perfect throw</button>
+      </div>
+    </div>
+
+    <!-- WATCH MODE: a chosen thrower fires with their own wobble -->
+    <div id="watch-panel" hidden>
+      <div class="thrower-picker" id="thrower-picker" role="tablist" aria-label="Choose a thrower"></div>
+      <div class="control-row">
+        <button id="btn-throw" class="btn btn-primary">🪨 Throw one</button>
+        <button id="btn-auto" class="btn">▶ Auto-throw</button>
+        <button id="btn-reset" class="btn btn-ghost">↺ Reset tally</button>
+      </div>
+    </div>
+
+    <div class="control-row sliders">
+      <label class="slider">
+        <span>How forgiving counts as a “hit”
+          <small id="cr-label">22&nbsp;cm</small></span>
+        <input id="slider-cr" type="range" min="8" max="45" value="22" />
+        <small class="hint">A real rock-on-rock clip is tiny. Loosen it to be kind; tighten it for the true challenge.</small>
+      </label>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== WHY HARD ===================== -->
+<section class="section tinted">
+  <div class="section-head">
+    <h2>2 · Why this is borderline unfair</h2>
+    <p>You are not aiming at the rock. You are aiming at where the rock <em>will be</em>, and four independent gremlins are nudging your throw off course:</p>
+  </div>
+  <div class="card-grid four">
+    <div class="mini-card"><div class="mini-ico">💪</div><h3>Power wobble</h3><p>No two throws leave your hand at exactly the same speed. A few percent of error and the rock lands a body-length short or long.</p></div>
+    <div class="mini-card"><div class="mini-ico">📐</div><h3>Aim scatter</h3><p>A 2° error over 15&nbsp;metres is already half a metre of miss — and the rock is the size of your fist.</p></div>
+    <div class="mini-card"><div class="mini-ico">⏱️</div><h3>Release timing</h3><p>Let go a heartbeat early or late and the whole “lead” is wrong. The target has already moved on.</p></div>
+    <div class="mini-card"><div class="mini-ico">↔️</div><h3>Left / right scatter</h3><p>Even a perfect arc can drift sideways. In 3‑D you have to be right in two planes at once.</p></div>
+  </div>
+  <p class="aside">Stack those together and a clean hit lives inside a window only a few centimetres wide, open for a fraction of a second. The wonder isn’t that it’s rare — it’s that it ever happens at all.</p>
+</section>
+
+<!-- ===================== CAST ===================== -->
+<section class="section">
+  <div class="section-head">
+    <h2>3 · Five throwers, one river</h2>
+    <p>
+      We start with <strong>three 20‑year‑old men</strong> — and the first surprise
+      is how unalike they already are. Same age, same sex, wildly different arms
+      and aim: that is <strong>genetic variability</strong> inside a single group.
+      Then a <strong>10‑year‑old boy</strong> and a <strong>20‑year‑old woman</strong>
+      walk down to the mats and change the whole picture.
+    </p>
+  </div>
+  <div class="cast-toolbar">
+    <div class="team-toggle">
+      <button class="btn team-btn active" data-team="3">The original 3 men</button>
+      <button class="btn team-btn" data-team="5">All 5 throwers</button>
+    </div>
+    <button id="btn-reroll" class="btn btn-ghost">🧬 Re-roll everyone’s genetics</button>
+  </div>
+  <div id="cast-grid" class="cast-grid"></div>
+  <p class="aside" id="genetics-note"></p>
+</section>
+
+<!-- ===================== STATS ===================== -->
+<section class="section tinted">
+  <div class="section-head">
+    <h2>4 · So… how many throws?</h2>
+    <p>
+      Each throw is a coin-flip with a tiny chance <em>p</em> of landing a hit.
+      “How many throws until the first hit?” is then a textbook
+      <strong>geometric distribution</strong>: on average you need <strong>1&nbsp;/&nbsp;p</strong>
+      throws, but luck has a long tail. Below is each thrower’s estimated
+      <em>p</em> (from 6,000 simulated throws) and what it implies.
+    </p>
+  </div>
+  <div class="stats-layout">
+    <div class="stats-table-wrap">
+      <table id="stats-table" class="stats-table">
+        <thead><tr><th>Thrower</th><th>Hit chance / throw</th><th>Typical throws to first hit</th><th>50&nbsp;% by</th><th>95&nbsp;% by</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="chart-card">
+      <h3>Chance of having hit at least once</h3>
+      <canvas id="prob-chart"></canvas>
+      <p class="chart-legend" id="prob-legend"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== METHODS ===================== -->
+<section class="section">
+  <div class="section-head">
+    <h2>5 · How to need fewer throws</h2>
+    <p>
+      Now the useful part. Pick a thrower, switch on the techniques below, and
+      watch the predicted number of throws collapse. The bar chart ranks each
+      method by how much it cuts the throws required <em>for this person</em> —
+      because the best fix depends on whose gremlin is loudest.
+    </p>
+  </div>
+  <div class="methods-layout">
+    <div class="methods-panel">
+      <label class="picker-label">Improving:
+        <select id="method-thrower"></select>
+      </label>
+      <div id="method-chips" class="method-chips"></div>
+      <div class="method-summary" id="method-summary"></div>
+    </div>
+    <div class="chart-card">
+      <h3>Efficacy — % fewer throws needed</h3>
+      <canvas id="method-chart"></canvas>
+      <p class="chart-legend">Each bar applies that one method alone. Toggle several to stack them.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== TEAM ===================== -->
+<section class="section tinted">
+  <div class="section-head">
+    <h2>6 · Many hands</h2>
+    <p>
+      The simplest accuracy hack is more throwers. If everyone fires together,
+      a “round” fails only when <em>everyone</em> misses — so the team’s hit
+      chance is <strong>1 − ∏(1 − p<sub>i</sub>)</strong>. Watch the expected number
+      of rounds fall as the kid and the woman join the three men.
+    </p>
+  </div>
+  <div class="team-layout">
+    <div class="team-readout" id="team-readout"></div>
+    <div class="chart-card">
+      <h3>Expected rounds until <em>someone</em> connects</h3>
+      <canvas id="team-chart"></canvas>
+      <p class="chart-legend">More arms in the air = fewer rounds — with sharply diminishing returns.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== TAKEAWAYS ===================== -->
+<section class="section">
+  <div class="section-head"><h2>7 · What the river taught us</h2></div>
+  <div class="card-grid three">
+    <div class="mini-card"><div class="mini-ico">🧬</div><h3>People differ — a lot</h3><p>Three men the same age spanned a 3× range in throws needed. Add a child and a woman and the spread only widens. “Average human” is a fiction at the individual mats.</p></div>
+    <div class="mini-card"><div class="mini-ico">🎯</div><h3>Fix the loudest gremlin</h3><p>Practice and technique help nearly everyone; a spotter only helps people whose <em>timing</em> is the problem. Measure first, then train.</p></div>
+    <div class="mini-card"><div class="mini-ico">📉</div><h3>Rarity is just small p</h3><p>Nothing here is magic — just a tiny probability per throw, compounded. Shrink the miss, raise <em>p</em>, and the long tail of throws melts away.</p></div>
+  </div>
+  <p class="aside">Now go enjoy the river. The rocks can wait. 🏊‍♀️</p>
+</section>
+
+</main>
+
+<footer class="site-footer">
+  <p>Built as an open, hackable explainer in a single <code>index.html</code> — no build step, no dependencies. Every number is computed live in your browser by the physics &amp; statistics engine inlined at the bottom of this file: just projectile motion, an interception solver, and a Monte-Carlo sampler. Numbers are grounded approximations tuned for intuition, not a biomechanics-grade simulator.</p>
+  <p class="muted">Made for the joy of a sunny afternoon by the water.</p>
+</footer>
+<script>
+/* ===== core.js ===== */
+/* =============================================================================
+ *  core.js  —  The physics & statistics engine
+ *
+ *  This module is intentionally free of any DOM / browser dependency so the
+ *  exact same code that drives the on-screen animation can be unit-tested in
+ *  Node and hammered by the Monte-Carlo sampler. It models:
+ *
+ *    1. A target rock lobbed into the air over the river (Rock #1).
+ *    2. An interceptor who, from the swimming mats, tries to hit Rock #1 with
+ *       a second thrown rock (Rock #2).
+ *    3. The error sources that make this genuinely hard, and how they vary
+ *       between people (genetics, age, sex) and shrink with practice/method.
+ *
+ *  Everything is in SI units: metres, seconds, m/s, radians.
+ * ===========================================================================*/
+(function (global) {
+  'use strict';
+
+  const G = 9.81;            // gravity (m/s^2)
+  const WATER_Y = 0;         // river surface height
+  const DT = 0.008;          // integration step for closest-approach search (s)
+
+  /* ---- The fixed scene geometry -------------------------------------------
+   * The thrower stands on the swim mats on the near jetty. A friend further
+   * along the jetty lobs Rock #1 high over the river. These numbers were tuned
+   * so the arc is a fat, satisfying target that a strong adult can reach
+   * comfortably and a child can only just clip. */
+  const MATS = { x: 6.0, y: 2.0 };          // interceptor release point
+  const TARGET_LAUNCH = { x: 26.0, y: 2.0 };
+  const TARGET_SPEED = 14.0;                 // m/s
+  const TARGET_ANGLE = 75 * Math.PI / 180;   // lobbed steeply...
+  const T_VX = -TARGET_SPEED * Math.cos(TARGET_ANGLE); // ...and back toward thrower
+  const T_VY = TARGET_SPEED * Math.sin(TARGET_ANGLE);
+
+  // Time at which Rock #1 splashes back into the river.
+  const TARGET_LAND_T =
+    (T_VY + Math.sqrt(T_VY * T_VY + 2 * G * TARGET_LAUNCH.y)) / G;
+
+  /** Position (and velocity) of the target rock at global time t. */
+  function targetState(t) {
+    const x = TARGET_LAUNCH.x + T_VX * t;
+    const y = TARGET_LAUNCH.y + T_VY * t - 0.5 * G * t * t;
+    return {
+      x, y,
+      vx: T_VX,
+      vy: T_VY - G * t,
+      alive: y > WATER_Y && t >= 0 && t <= TARGET_LAND_T + 0.0001,
+    };
+  }
+
+  /* ---- Seedable RNG with Gaussian draws -----------------------------------*/
+  function makeRng(seed) {
+    let s = (seed >>> 0) || 0x9e3779b9;
+    function next() {                 // mulberry32
+      s |= 0; s = (s + 0x6D2B79F5) | 0;
+      let t = Math.imul(s ^ (s >>> 15), 1 | s);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    }
+    let spare = null;
+    function gauss() {                // Box-Muller
+      if (spare !== null) { const v = spare; spare = null; return v; }
+      let u = 0, v = 0, sq = 0;
+      do {
+        u = next() * 2 - 1; v = next() * 2 - 1; sq = u * u + v * v;
+      } while (sq === 0 || sq >= 1);
+      const f = Math.sqrt(-2 * Math.log(sq) / sq);
+      spare = v * f;
+      return u * f;
+    }
+    return { next, gauss };
+  }
+
+  /* ---- The interception solver --------------------------------------------
+   * Given a thrower who can release at speed S after a reaction delay tau,
+   * find the EARLIEST moment the target can be met, and the launch angle that
+   * meets it. Returns null if the thrower simply cannot reach the target arc
+   * (e.g. a small child without the arm speed) — which is itself a result.
+   *
+   * Derivation: if the rocks meet at global time t, Rock #2 has been in flight
+   * for u = t - tau seconds and must cover (dx, dy) from the mats:
+   *     S*cos(theta)*u = dx
+   *     S*sin(theta)*u - 0.5*g*u^2 = dy
+   * Eliminating theta (sin^2+cos^2=1) gives a single equation in t:
+   *     F(t) = dx^2 + (dy + 0.5*g*u^2)^2 - S^2*u^2 = 0
+   * We scan t for the first sign change, then bisect. */
+  function solveIntercept(S, tau) {
+    function F(t) {
+      const tg = targetState(t);
+      const u = t - tau;
+      if (u <= 0.02 || !tg.alive) return NaN;
+      const dx = tg.x - MATS.x;
+      const dy = tg.y - MATS.y;
+      const lead = dy + 0.5 * G * u * u;
+      return dx * dx + lead * lead - S * S * u * u;
+    }
+    const tStart = tau + 0.03;
+    const tEnd = TARGET_LAND_T;
+    let prevT = tStart, prevF = F(tStart);
+    for (let t = tStart + DT; t <= tEnd; t += DT) {
+      const f = F(t);
+      if (!isNaN(prevF) && !isNaN(f) && prevF * f <= 0) {
+        // bisect between prevT and t
+        let lo = prevT, hi = t;
+        for (let i = 0; i < 40; i++) {
+          const mid = (lo + hi) / 2;
+          const fm = F(mid);
+          if (isNaN(fm)) break;
+          if (prevF * fm <= 0) hi = mid; else { lo = mid; prevF = fm; }
+        }
+        const tHit = (lo + hi) / 2;
+        const tg = targetState(tHit);
+        const u = tHit - tau;
+        const dx = tg.x - MATS.x;
+        const dy = tg.y - MATS.y;
+        const theta = Math.atan2(dy + 0.5 * G * u * u, dx);
+        if (tg.y > 1.0) {  // require a sensible intercept above the water
+          return {
+            t: tHit, u, theta, speed: S,
+            point: { x: tg.x, y: tg.y },
+            range: Math.hypot(tg.x - MATS.x, tg.y - MATS.y),
+          };
+        }
+      }
+      prevT = t; prevF = f;
+    }
+    return null;
+  }
+
+  /* ---- Simulate one real throw --------------------------------------------
+   * The thrower has LEARNED an aim (theta*, computed from their nominal speed
+   * and reaction). On any given throw, three independent things wobble:
+   *   - release speed   (power consistency)
+   *   - launch angle    (vertical aim in the throwing plane)
+   *   - release timing  (when they let go -> changes the lead)
+   * plus an out-of-plane lateral scatter (you can be left/right of the rock
+   * even with a perfect arc). We integrate Rock #2's flight, find the closest
+   * approach to the moving target, and call it a HIT if that 3-D miss is
+   * within the capture radius (≈ combined rock size + a little tolerance). */
+  function simulateThrow(aim, err, captureRadius, rng) {
+    const S = aim.speed * (1 + rng.gauss() * err.speedSigma);
+    const theta = aim.theta + rng.gauss() * err.angleSigma + err.angleBias;
+    const tau = aim.tau + rng.gauss() * err.timeSigma;
+    const lateralMiss = Math.abs(rng.gauss()) * err.lateralSigma * aim.range;
+
+    const vx = S * Math.cos(theta);
+    const vy = S * Math.sin(theta);
+
+    let best = Infinity;
+    const tEnd = Math.min(TARGET_LAND_T, tau + 6.0);
+    for (let t = tau; t <= tEnd; t += DT) {
+      const u = t - tau;
+      const rx = MATS.x + vx * u;
+      const ry = MATS.y + vy * u - 0.5 * G * u * u;
+      if (ry < WATER_Y) break;                 // Rock #2 splashed
+      const tg = targetState(t);
+      if (!tg.alive) continue;
+      const d = Math.hypot(rx - tg.x, ry - tg.y);
+      if (d < best) best = d;
+    }
+    const closest = Math.hypot(best, lateralMiss);
+    return { hit: closest <= captureRadius, closest };
+  }
+
+  /* ---- Monte-Carlo over many throws ---------------------------------------*/
+  function runMonteCarlo(thrower, err, captureRadius, n, seed) {
+    const aimSolve = solveIntercept(err.speed, err.tau);
+    if (!aimSolve) {
+      return { reachable: false, p: 0, n, hits: 0, expected: Infinity };
+    }
+    const aim = { speed: err.speed, theta: aimSolve.theta, tau: err.tau, range: aimSolve.range };
+    const rng = makeRng(seed || 12345);
+    let hits = 0;
+    let nearMiss = 0;       // within 2x capture radius — "so close!"
+    for (let i = 0; i < n; i++) {
+      const r = simulateThrow(aim, err, captureRadius, rng);
+      if (r.hit) hits++;
+      else if (r.closest <= captureRadius * 2) nearMiss++;
+    }
+    const p = hits / n;
+    return {
+      reachable: true,
+      p,
+      n, hits, nearMiss,
+      aim,
+      expected: p > 0 ? 1 / p : Infinity,
+      median: p > 0 ? Math.max(1, Math.ceil(Math.log(0.5) / Math.log(1 - p))) : Infinity,
+    };
+  }
+
+  /* ---- Geometric-distribution helpers -------------------------------------*/
+  function probWithin(p, k) {                 // P(>=1 hit within k throws)
+    if (p <= 0) return 0;
+    return 1 - Math.pow(1 - p, k);
+  }
+  function throwsForConfidence(p, conf) {     // throws to reach `conf` chance
+    if (p <= 0) return Infinity;
+    return Math.ceil(Math.log(1 - conf) / Math.log(1 - p));
+  }
+
+  const Core = {
+    G, WATER_Y, MATS, TARGET_LAUNCH, TARGET_LAND_T, TARGET_SPEED, TARGET_ANGLE,
+    targetState, makeRng, solveIntercept, simulateThrow, runMonteCarlo,
+    probWithin, throwsForConfidence,
+  };
+
+  global.RockCore = Core;
+  if (typeof module !== 'undefined' && module.exports) module.exports = Core;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+
+/* ===== people.js ===== */
+/* =============================================================================
+ *  people.js  —  Throwers (genetics, age, sex) and accuracy methods
+ *
+ *  A thrower is fully described by FIVE error parameters plus their nominal
+ *  arm speed and reaction delay. Everything that makes one person better or
+ *  worse than another lives here:
+ *
+ *    speed        nominal release speed of the rock (m/s)   — power
+ *    tau          reaction delay before release (s)          — timing baseline
+ *    speedSigma   relative wobble in release speed           — power consistency
+ *    angleSigma   s.d. of vertical aim error (rad)           — aim precision
+ *    timeSigma    s.d. of release-timing jitter (s)          — lets the lead drift
+ *    lateralSigma s.d. of out-of-plane aim error (rad)       — left/right scatter
+ *    angleBias    systematic aim offset (rad)                — a fixable flaw
+ *
+ *  GENETIC VARIABILITY is modelled by drawing each person's parameters from a
+ *  demographic baseline plus a heritable "talent" spread. Two 20-year-old men
+ *  are NOT identical: limb length, fast-twitch fibre ratio, and coordination
+ *  all vary, so their speed and aim sigmas differ even within one group.
+ * ===========================================================================*/
+(function (global) {
+  'use strict';
+
+  // Demographic baselines (means) and the genetic spread within each group.
+  const GROUPS = {
+    male20: {
+      label: '20-yr-old male',
+      mean: { speed: 26, tau: 0.16, speedSigma: 0.045, angleSigma: 0.038, timeSigma: 0.055, lateralSigma: 0.034 },
+      sd:   { speed: 3.0, tau: 0.02, speedSigma: 0.010, angleSigma: 0.010, timeSigma: 0.012, lateralSigma: 0.008 },
+    },
+    female20: {
+      label: '20-yr-old female',
+      mean: { speed: 20, tau: 0.16, speedSigma: 0.040, angleSigma: 0.030, timeSigma: 0.050, lateralSigma: 0.030 },
+      sd:   { speed: 2.4, tau: 0.02, speedSigma: 0.010, angleSigma: 0.009, timeSigma: 0.012, lateralSigma: 0.008 },
+    },
+    boy10: {
+      label: '10-yr-old boy',
+      mean: { speed: 13.5, tau: 0.24, speedSigma: 0.075, angleSigma: 0.060, timeSigma: 0.090, lateralSigma: 0.055 },
+      sd:   { speed: 1.8, tau: 0.03, speedSigma: 0.018, angleSigma: 0.014, timeSigma: 0.018, lateralSigma: 0.012 },
+    },
+  };
+
+  /* The named cast. The first three are the original 20-yo men — note how
+   * different they already are from each other (that's genetic variability
+   * inside ONE demographic). Sam (10) and Elena (20F) join later. */
+  const PEOPLE = [
+    { id: 'theo',   name: 'Theo',   group: 'male20',   joins: 3, color: '#1f8a70', emoji: '🧍',
+      desc: 'The natural. Average arm, but freakishly repeatable aim.',
+      params: { speed: 25, tau: 0.15, speedSigma: 0.035, angleSigma: 0.026, timeSigma: 0.045, lateralSigma: 0.026, angleBias: 0 } },
+    { id: 'marcus', name: 'Marcus', group: 'male20',   joins: 3, color: '#d1495b', emoji: '🧍‍♂️',
+      desc: 'Cannon for an arm, but sprays it around — high power, loose aim.',
+      params: { speed: 29, tau: 0.16, speedSigma: 0.055, angleSigma: 0.046, timeSigma: 0.060, lateralSigma: 0.040, angleBias: 0.01 } },
+    { id: 'jonah',  name: 'Jonah',  group: 'male20',   joins: 3, color: '#e3a008', emoji: '🧑',
+      desc: 'Average everywhere, but uncanny sense of timing the release.',
+      params: { speed: 24, tau: 0.14, speedSigma: 0.045, angleSigma: 0.040, timeSigma: 0.030, lateralSigma: 0.034, angleBias: 0 } },
+    { id: 'sam',    name: 'Sam',    group: 'boy10',    joins: 5, color: '#6a4c93', emoji: '🧒',
+      desc: '10 years old. Can only just reach the arc — and not for long.',
+      params: { speed: 13, tau: 0.25, speedSigma: 0.080, angleSigma: 0.062, timeSigma: 0.095, lateralSigma: 0.058, angleBias: 0.015 } },
+    { id: 'elena',  name: 'Elena',  group: 'female20', joins: 5, color: '#0b6e99', emoji: '🧍‍♀️',
+      desc: 'Less raw power than the men, but the most precise aim of anyone.',
+      params: { speed: 21, tau: 0.15, speedSigma: 0.034, angleSigma: 0.024, timeSigma: 0.044, lateralSigma: 0.024, angleBias: 0 } },
+  ];
+
+  /* Re-roll everyone's genetics from their group distribution. Lets you see
+   * that "three 20-yo men" is a different team every generation. */
+  function rollGenetics(seed) {
+    const rng = global.RockCore.makeRng(seed);
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    return PEOPLE.map((p) => {
+      const g = GROUPS[p.group];
+      const d = (k, lo, hi) => clamp(g.mean[k] + rng.gauss() * g.sd[k], lo, hi);
+      return {
+        ...p,
+        params: {
+          speed: d('speed', 8, 36),
+          tau: d('tau', 0.08, 0.35),
+          speedSigma: d('speedSigma', 0.015, 0.13),
+          angleSigma: d('angleSigma', 0.012, 0.10),
+          timeSigma: d('timeSigma', 0.015, 0.15),
+          lateralSigma: d('lateralSigma', 0.010, 0.09),
+          angleBias: (rng.gauss() * 0.01),
+        },
+      };
+    });
+  }
+
+  /* ---- Accuracy methods ----------------------------------------------------
+   * Each method multiplies one or more error parameters (or removes bias).
+   * `mult` keys map onto the error parameters; missing keys are unchanged. */
+  const METHODS = [
+    { id: 'practice', name: 'Deliberate practice', icon: '🎯',
+      desc: 'Ten focused sessions. Grooves the motion: tighter aim and steadier power.',
+      mult: { angleSigma: 0.62, speedSigma: 0.70, lateralSigma: 0.70 } },
+    { id: 'spotter', name: 'Spotter calls the lead', icon: '🗣️',
+      desc: 'A friend tracks Rock #1 and shouts "NOW", killing release-timing error.',
+      mult: { timeSigma: 0.40 } },
+    { id: 'rock', name: 'Matched rock selection', icon: '🪨',
+      desc: 'Pick smooth, uniform, palm-sized stones so every release feels identical.',
+      mult: { speedSigma: 0.60, lateralSigma: 0.82 } },
+    { id: 'lead', name: 'Compute the lead', icon: '🧮',
+      desc: 'Consciously aim ahead of the rock instead of at it — removes systematic bias.',
+      mult: { angleSigma: 0.85 }, killBias: true },
+    { id: 'apex', name: 'Wait for the apex', icon: '⛰️',
+      desc: 'Strike near the top of the arc, where the rock is slowest and hangs longest.',
+      mult: { timeSigma: 0.55, angleSigma: 0.90 } },
+    { id: 'technique', name: 'Bracing & technique coaching', icon: '🏋️',
+      desc: 'Square the hips, plant the feet: less left/right scatter, cleaner release.',
+      mult: { lateralSigma: 0.58, angleSigma: 0.80 } },
+  ];
+
+  /** Apply a set of active method ids to a thrower's base params. */
+  function applyMethods(params, activeIds) {
+    const out = { ...params };
+    for (const m of METHODS) {
+      if (!activeIds.includes(m.id)) continue;
+      if (m.mult) for (const k in m.mult) if (out[k] != null) out[k] *= m.mult[k];
+      if (m.killBias) out.angleBias = 0;
+    }
+    return out;
+  }
+
+  const People = { GROUPS, PEOPLE, METHODS, rollGenetics, applyMethods };
+  global.RockPeople = People;
+  if (typeof module !== 'undefined' && module.exports) module.exports = People;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+
+/* ===== charts.js ===== */
+/* ============================================================================
+   charts.js — tiny dependency-free canvas charts (HiDPI aware)
+   ========================================================================== */
+(function (global) {
+  'use strict';
+
+  const FONT = 'Nunito, system-ui, sans-serif';
+
+  function setup(canvas, cssH) {
+    const dpr = global.devicePixelRatio || 1;
+    const w = canvas.clientWidth || canvas.parentElement.clientWidth || 360;
+    const h = cssH || Math.round(w * 0.62);
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    canvas.style.height = h + 'px';
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    return { ctx, w, h };
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    r = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  /* ---- Horizontal ranked bar chart (used for method efficacy) ---- */
+  function barChart(canvas, items) {
+    // items: [{label, value (0..1), color, sub}]
+    const padL = 4, padR = 14, padT = 8, padB = 8;
+    const rowH = 46, gap = 10;
+    const cssH = padT + padB + items.length * rowH + (items.length - 1) * gap;
+    const { ctx, w } = setup(canvas, cssH);
+    const labelW = 0; // labels drawn inside bars
+    const maxV = Math.max(0.0001, ...items.map(i => i.value));
+    const barX = padL, barW = w - padL - padR;
+    items.forEach((it, i) => {
+      const y = padT + i * (rowH + gap);
+      // track
+      ctx.fillStyle = '#173a4a12';
+      roundRect(ctx, barX, y + 14, barW, 22, 11); ctx.fill();
+      // fill
+      const frac = Math.max(0.02, it.value / maxV);
+      const grad = ctx.createLinearGradient(barX, 0, barX + barW, 0);
+      grad.addColorStop(0, it.color);
+      grad.addColorStop(1, '#ffd56b');
+      ctx.fillStyle = grad;
+      roundRect(ctx, barX, y + 14, barW * frac, 22, 11); ctx.fill();
+      // label
+      ctx.fillStyle = '#173a4a';
+      ctx.font = '700 14px ' + FONT;
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillText(it.label, barX + 4, y + 10);
+      // value
+      ctx.font = '800 14px ' + FONT;
+      const vtxt = Math.round(it.value * 100) + '%';
+      ctx.textAlign = 'left';
+      const tx = Math.min(barX + barW * frac + 8, w - 44);
+      ctx.fillStyle = '#173a4a';
+      ctx.fillText(vtxt, tx, y + 30);
+      ctx.textAlign = 'left';
+    });
+  }
+
+  /* ---- Multi-line probability curve: P(hit within k throws) ---- */
+  function probCurves(canvas, series, maxK) {
+    const cssH = 280;
+    const { ctx, w, h } = setup(canvas, cssH);
+    const padL = 40, padR = 12, padT = 12, padB = 34;
+    const plotW = w - padL - padR, plotH = h - padT - padB;
+    const x = k => padL + (k / maxK) * plotW;
+    const y = p => padT + (1 - p) * plotH;
+
+    // gridlines + y labels (0,25,50,75,100%)
+    ctx.font = '600 11px ' + FONT;
+    ctx.textBaseline = 'middle';
+    for (let g = 0; g <= 100; g += 25) {
+      const yy = y(g / 100);
+      ctx.strokeStyle = '#173a4a14'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(padL, yy); ctx.lineTo(w - padR, yy); ctx.stroke();
+      ctx.fillStyle = '#3c6173'; ctx.textAlign = 'right';
+      ctx.fillText(g + '%', padL - 6, yy);
+    }
+    // x labels
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    for (let g = 0; g <= maxK; g += Math.max(1, Math.round(maxK / 5))) {
+      ctx.fillStyle = '#3c6173';
+      ctx.fillText(g, x(g), h - padB + 8);
+    }
+    ctx.fillText('throws', x(maxK / 2), h - 12);
+
+    // curves
+    series.forEach(s => {
+      if (s.p <= 0) return;
+      ctx.strokeStyle = s.color; ctx.lineWidth = 3; ctx.lineJoin = 'round';
+      ctx.beginPath();
+      for (let k = 0; k <= maxK; k++) {
+        const pr = 1 - Math.pow(1 - s.p, k);
+        const xx = x(k), yy = y(pr);
+        if (k === 0) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy);
+      }
+      ctx.stroke();
+    });
+    // 50% reference dashed
+    ctx.setLineDash([4, 4]); ctx.strokeStyle = '#ff7a5966'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(padL, y(0.5)); ctx.lineTo(w - padR, y(0.5)); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  /* ---- Team curve: expected rounds vs number of throwers ---- */
+  function teamBars(canvas, points) {
+    // points: [{n, rounds, label}]
+    const cssH = 260;
+    const { ctx, w, h } = setup(canvas, cssH);
+    const padL = 16, padR = 16, padT = 16, padB = 40;
+    const plotW = w - padL - padR, plotH = h - padT - padB;
+    const maxR = Math.max(...points.map(p => p.rounds), 1);
+    const bw = plotW / points.length * 0.6;
+    points.forEach((p, i) => {
+      const cx = padL + (i + 0.5) * (plotW / points.length);
+      const bh = (p.rounds / maxR) * plotH;
+      const yTop = padT + plotH - bh;
+      const grad = ctx.createLinearGradient(0, yTop, 0, padT + plotH);
+      grad.addColorStop(0, '#1f9e8e'); grad.addColorStop(1, '#7ec8a0');
+      ctx.fillStyle = grad;
+      roundRect(ctx, cx - bw / 2, yTop, bw, bh, 8); ctx.fill();
+      // value
+      ctx.fillStyle = '#173a4a'; ctx.font = '800 15px ' + FONT;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+      ctx.fillText(p.rounds.toFixed(1), cx, yTop - 4);
+      // label
+      ctx.fillStyle = '#3c6173'; ctx.font = '700 12px ' + FONT;
+      ctx.textBaseline = 'top';
+      ctx.fillText(p.label, cx, padT + plotH + 8);
+    });
+  }
+
+  global.RockCharts = { barChart, probCurves, teamBars };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+
+/* ===== scene.js ===== */
+/* ============================================================================
+   scene.js — the sunny riverside, rendered to canvas, with live rock throws.
+   Drives both the decorative hero banner and the interactive arena. All flight
+   paths come from the SAME engine in core.js, so what you watch is what the
+   statistics describe.
+   ========================================================================== */
+(function (global) {
+  'use strict';
+  const Core = global.RockCore;
+  const TAU = Math.PI * 2;
+
+  function lerp(a, b, t) { return a + (b - a) * t; }
+
+  class Scene {
+    constructor(canvas, opts = {}) {
+      this.cv = canvas;
+      this.ctx = canvas.getContext('2d');
+      this.hero = !!opts.hero;
+      this.onResult = opts.onResult || (() => {});
+      this.dpr = Math.min(global.devicePixelRatio || 1, 2);
+
+      this.captureRadius = 0.22;
+      this.thrower = null;          // {params,color,emoji}
+      this.auto = false;
+
+      this.clouds = Array.from({ length: 5 }, (_, i) => ({
+        x: Math.random(), y: 0.08 + Math.random() * 0.22,
+        s: 0.5 + Math.random() * 0.8, v: 0.004 + Math.random() * 0.01,
+      }));
+      this.birds = Array.from({ length: 3 }, () => ({
+        x: Math.random(), y: 0.12 + Math.random() * 0.18, v: 0.02 + Math.random() * 0.02, ph: Math.random() * TAU,
+      }));
+      this.swimmers = [
+        { x: 18, ph: 0 }, { x: 22, ph: 1.7 }, { x: 14.5, ph: 3.1 },
+      ];
+      this.particles = [];          // splashes / sparkles
+      this.round = null;            // active throw animation
+      this.timeAcc = 0;
+      this.flashEl = document.getElementById('arena-flash');
+
+      this.resize();
+      global.addEventListener('resize', () => this.resize());
+      this._raf = requestAnimationFrame(t => this.loop(t));
+      this.last = performance.now();
+      if (this.hero) this.scheduleHeroThrow(800);
+    }
+
+    resize() {
+      const rect = this.cv.getBoundingClientRect();
+      const w = rect.width || this.cv.clientWidth || 800;
+      const h = this.hero ? (rect.height || this.cv.clientHeight || 500) : w * 9 / 16;
+      this.cv.width = Math.round(w * this.dpr);
+      this.cv.height = Math.round(h * this.dpr);
+      this.W = w; this.H = h;
+      this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      // world->screen mapping
+      this.scale = w / 33;                 // px per metre
+      this.waterY = h * (this.hero ? 0.74 : 0.80);
+      this.offX = this.scale * 0.5;
+    }
+    px(x) { return this.offX + x * this.scale; }
+    py(y) { return this.waterY - y * this.scale; }
+
+    setThrower(t) { this.thrower = t; }
+    setCaptureRadius(r) { this.captureRadius = r; }
+
+    /* ---- build one throw round from a thrower's parameters (sampled) ---- */
+    startRound(seedRnd) {
+      if (!this.thrower) return;
+      const p = this.thrower.params;
+      const aimSolve = Core.solveIntercept(p.speed, p.tau);
+      const rng = Core.makeRng(seedRnd || (Math.random() * 1e9) | 0);
+      let aim, theta, S, tau, reachable = true;
+      if (aimSolve) {
+        aim = { speed: p.speed, theta: aimSolve.theta, tau: p.tau, range: aimSolve.range };
+        S = aim.speed * (1 + rng.gauss() * p.speedSigma);
+        theta = aim.theta + rng.gauss() * p.angleSigma + (p.angleBias || 0);
+        tau = aim.tau + rng.gauss() * p.timeSigma;
+      } else {
+        // can't reach: throw a doomed weak rock for show
+        reachable = false;
+        S = p.speed; theta = 0.95; tau = p.tau;
+        aim = { range: 12 };
+      }
+      const lateral = Math.abs(rng.gauss()) * p.lateralSigma * aim.range;
+      this._commit(S, theta, tau, lateral, reachable, (this.thrower && this.thrower.color) || '#777');
+    }
+
+    /* ---- a deterministic throw the PLAYER aims by hand (no random error) ---- */
+    startManual(speed, angleDeg, tau, color) {
+      const theta = angleDeg * Math.PI / 180;
+      this._commit(speed, theta, tau, 0, true, color || '#ff7a59');
+    }
+
+    /* ---- shared: integrate Rock #2, find closest approach, decide hit ---- */
+    _commit(S, theta, tau, lateral, reachable, color) {
+      const vx = S * Math.cos(theta), vy = S * Math.sin(theta);
+      let best = Infinity, bestT = 0;
+      const tEnd = Math.min(Core.TARGET_LAND_T, tau + 6);
+      for (let t = tau; t <= tEnd; t += 0.008) {
+        const u = t - tau;
+        const rx = Core.MATS.x + vx * u;
+        const ry = Core.MATS.y + vy * u - 0.5 * Core.G * u * u;
+        if (ry < 0) break;
+        const tg = Core.targetState(t);
+        if (!tg.alive) continue;
+        const d = Math.hypot(rx - tg.x, ry - tg.y);
+        if (d < best) { best = d; bestT = t; }
+      }
+      const closest = Math.hypot(best, lateral);
+      const hit = reachable && closest <= this.captureRadius;
+      this.round = {
+        t: 0, S, theta, tau, vx, vy, hit, closest, bestT, color,
+        targetGone: false, rock2Gone: false, resolved: false, reachable,
+        speed: this.hero ? 1.7 : (this.auto ? 3.4 : 2.1),
+      };
+    }
+
+    rock2Pos(t) {
+      const r = this.round; const u = t - r.tau;
+      if (u < 0) return null;
+      const x = Core.MATS.x + r.vx * u;
+      const y = Core.MATS.y + r.vy * u - 0.5 * Core.G * u * u;
+      return { x, y, u };
+    }
+
+    /* ---- effects ---- */
+    splash(x, y, color) {
+      for (let i = 0; i < 14; i++) {
+        const a = (-0.2 - Math.random() * 0.7) * Math.PI;
+        const sp = 1 + Math.random() * 2.4;
+        this.particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+          life: 1, kind: 'drop', c: color || '#bfeefc' });
+      }
+      this.particles.push({ x, y, life: 1, kind: 'ring', c: '#dff6ff' });
+    }
+    burst(x, y) {
+      for (let i = 0; i < 22; i++) {
+        const a = Math.random() * TAU; const sp = 1.5 + Math.random() * 3.5;
+        this.particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+          life: 1, kind: 'spark', c: ['#ffd56b', '#ff7a59', '#fff'][i % 3] });
+      }
+      this.particles.push({ x, y, life: 1, kind: 'flash', c: '#fff' });
+    }
+    showFlash(txt, ok) {
+      if (!this.flashEl) return;
+      this.flashEl.textContent = txt;
+      this.flashEl.style.color = ok ? '#fff' : '#cfeaff';
+      this.flashEl.classList.add('show');
+      clearTimeout(this._flashT);
+      this._flashT = setTimeout(() => this.flashEl.classList.remove('show'), 650);
+    }
+
+    scheduleHeroThrow(delay) {
+      setTimeout(() => {
+        if (!this.thrower) this.thrower = { params: global.RockPeople.PEOPLE[0].params, color: '#1f8a70' };
+        this.startRound();
+      }, delay);
+    }
+
+    throwOnce() { if (!this.round || this.round.resolved) this.startRound(); }
+    setAuto(on) { this.auto = on; if (on && (!this.round || this.round.resolved)) this.startRound(); }
+
+    /* ---- main loop ---- */
+    loop(now) {
+      const dt = Math.min(0.05, (now - this.last) / 1000); this.last = now;
+      this.update(dt);
+      this.draw();
+      this._raf = requestAnimationFrame(t => this.loop(t));
+    }
+
+    update(dt) {
+      this.timeAcc += dt;
+      for (const c of this.clouds) { c.x += c.v * dt; if (c.x > 1.2) c.x = -0.2; }
+      for (const b of this.birds) { b.x += b.v * dt; if (b.x > 1.15) { b.x = -0.15; b.y = 0.1 + Math.random() * 0.2; } }
+      // particles
+      for (const p of this.particles) {
+        if (p.kind === 'drop' || p.kind === 'spark') { p.x += p.vx * dt * 8; p.y += p.vy * dt * 8; p.vy += (p.kind === 'drop' ? 9 : 3) * dt; }
+        p.life -= dt * (p.kind === 'ring' || p.kind === 'flash' ? 2.4 : 1.4);
+      }
+      this.particles = this.particles.filter(p => p.life > 0);
+
+      const r = this.round;
+      if (r) {
+        r.t += dt * r.speed;
+        // resolve closest-approach moment
+        if (!r.resolved && r.t >= r.bestT) {
+          r.resolved = true;
+          const tg = Core.targetState(r.bestT);
+          if (r.hit) { this.burst(this.px(tg.x), this.py(tg.y)); this.showFlash('HIT! ✨', true); }
+          else { this.showFlash('miss', false); }
+          this.onResult(r.hit, r.closest);
+        }
+        // target splash
+        if (!r.targetGone && r.t >= Core.TARGET_LAND_T) {
+          r.targetGone = true;
+          const tg = Core.targetState(Core.TARGET_LAND_T - 0.01);
+          this.splash(this.px(tg.x), this.py(0));
+        }
+        // rock2 splash if it falls in water without hitting
+        const r2 = this.rock2Pos(r.t);
+        if (!r.rock2Gone && r2 && r2.y < 0 && r2.u > 0) {
+          r.rock2Gone = true;
+          if (!r.hit) this.splash(this.px(r2.x), this.py(0));
+        }
+        // end of round
+        const done = r.t > Core.TARGET_LAND_T + 0.5;
+        if (done) {
+          this.round = null;
+          if (this.auto) this.startRound();
+          else if (this.hero) this.scheduleHeroThrow(600 + Math.random() * 900);
+        }
+      }
+    }
+
+    /* ---- drawing ---- */
+    draw() {
+      const ctx = this.ctx, W = this.W, H = this.H;
+      // sky
+      const sky = ctx.createLinearGradient(0, 0, 0, this.waterY);
+      sky.addColorStop(0, '#79c6ee'); sky.addColorStop(0.6, '#bfe6f6'); sky.addColorStop(1, '#ffe7b0');
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, W, this.waterY);
+
+      this.drawSun();
+      for (const c of this.clouds) this.drawCloud(c.x * W, c.y * H, c.s);
+      for (const b of this.birds) this.drawBird(b.x * W, b.y * H, b.ph);
+      this.drawTreeline();
+      this.drawWater();
+      this.drawJetty();
+      this.drawReeds();
+      this.drawCharacters();
+      this.drawRocks();
+      this.drawParticles();
+      this.drawAimHint();
+    }
+
+    drawSun() {
+      const ctx = this.ctx;
+      const sx = this.W * 0.84, sy = this.H * 0.18, R = this.W * 0.05;
+      const glow = ctx.createRadialGradient(sx, sy, R * 0.4, sx, sy, R * 5);
+      glow.addColorStop(0, 'rgba(255,221,120,.55)'); glow.addColorStop(1, 'rgba(255,221,120,0)');
+      ctx.fillStyle = glow; ctx.fillRect(0, 0, this.W, this.waterY);
+      // rays
+      ctx.save(); ctx.translate(sx, sy); ctx.rotate(this.timeAcc * 0.08);
+      ctx.strokeStyle = 'rgba(255,210,90,.35)'; ctx.lineWidth = 3;
+      for (let i = 0; i < 12; i++) { ctx.rotate(TAU / 12); ctx.beginPath(); ctx.moveTo(R * 1.4, 0); ctx.lineTo(R * 2.3, 0); ctx.stroke(); }
+      ctx.restore();
+      ctx.fillStyle = '#ffd66b'; ctx.beginPath(); ctx.arc(sx, sy, R, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#fff2c4'; ctx.beginPath(); ctx.arc(sx - R * .25, sy - R * .25, R * .55, 0, TAU); ctx.fill();
+      this.sunX = sx;
+    }
+    drawCloud(x, y, s) {
+      const ctx = this.ctx; ctx.fillStyle = 'rgba(255,255,255,.92)';
+      const r = 22 * s;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, TAU); ctx.arc(x + r, y + 4, r * .85, 0, TAU);
+      ctx.arc(x - r, y + 6, r * .8, 0, TAU); ctx.arc(x + r * .4, y - r * .5, r * .7, 0, TAU);
+      ctx.fill();
+    }
+    drawBird(x, y, ph) {
+      const ctx = this.ctx; const f = Math.sin(this.timeAcc * 6 + ph) * 4;
+      ctx.strokeStyle = 'rgba(40,70,90,.5)'; ctx.lineWidth = 2; ctx.beginPath();
+      ctx.moveTo(x - 7, y + f); ctx.quadraticCurveTo(x, y - 4 - f, x + 7, y + f); ctx.stroke();
+    }
+    drawTreeline() {
+      const ctx = this.ctx; const base = this.waterY;
+      ctx.fillStyle = '#5aa86a';
+      ctx.beginPath(); ctx.moveTo(0, base);
+      for (let x = 0; x <= this.W; x += 28) {
+        const hgt = 26 + Math.sin(x * 0.05) * 12 + Math.cos(x * 0.13) * 8;
+        ctx.lineTo(x, base - hgt);
+      }
+      ctx.lineTo(this.W, base); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = 'rgba(60,140,80,.55)';
+      ctx.beginPath(); ctx.moveTo(0, base);
+      for (let x = 0; x <= this.W; x += 36) {
+        const hgt = 14 + Math.sin(x * 0.08 + 2) * 9;
+        ctx.lineTo(x, base - hgt);
+      }
+      ctx.lineTo(this.W, base); ctx.closePath(); ctx.fill();
+    }
+    drawWater() {
+      const ctx = this.ctx;
+      const wg = ctx.createLinearGradient(0, this.waterY, 0, this.H);
+      wg.addColorStop(0, '#46b3cb'); wg.addColorStop(1, '#0d6e87');
+      ctx.fillStyle = wg; ctx.fillRect(0, this.waterY, this.W, this.H - this.waterY);
+      // sun reflection
+      const sx = this.sunX || this.W * 0.84;
+      const refl = ctx.createLinearGradient(0, this.waterY, 0, this.H);
+      refl.addColorStop(0, 'rgba(255,230,150,.5)'); refl.addColorStop(1, 'rgba(255,230,150,0)');
+      ctx.fillStyle = refl;
+      ctx.fillRect(sx - 26, this.waterY, 52, this.H - this.waterY);
+      // shimmer lines
+      ctx.strokeStyle = 'rgba(255,255,255,.28)'; ctx.lineWidth = 2;
+      for (let i = 0; i < 9; i++) {
+        const yy = this.waterY + 14 + i * (this.H - this.waterY) / 10;
+        const off = Math.sin(this.timeAcc * 1.5 + i) * 10;
+        ctx.beginPath();
+        for (let x = 0; x <= this.W; x += 16) {
+          const yyy = yy + Math.sin(x * 0.04 + this.timeAcc * 2 + i) * 2.2;
+          x === 0 ? ctx.moveTo(x + off, yyy) : ctx.lineTo(x + off, yyy);
+        }
+        ctx.stroke();
+      }
+    }
+    drawJetty() {
+      const ctx = this.ctx;
+      // deck under the thrower around x 2..9
+      const x0 = this.px(1.5), x1 = this.px(9.5);
+      const top = this.py(0) + 2, hgt = this.H - (this.py(0) + 2);
+      // posts
+      ctx.fillStyle = '#7a5326';
+      for (let xx = x0 + 14; xx < x1; xx += 46) ctx.fillRect(xx, top, 8, Math.min(hgt, 60));
+      // planks
+      ctx.fillStyle = '#c79a5b';
+      ctx.fillRect(x0, top - 10, x1 - x0, 16);
+      ctx.fillStyle = '#a87b40';
+      for (let xx = x0; xx < x1; xx += 22) ctx.fillRect(xx, top - 10, 2, 16);
+      // colourful swim mats stacked at the edge
+      const mats = ['#ff7a59', '#ffd56b', '#1f9e8e', '#6a4c93'];
+      mats.forEach((c, i) => {
+        ctx.fillStyle = c;
+        const my = top - 14 - i * 5; const mx = this.px(7.2);
+        ctx.save(); ctx.translate(mx, my); ctx.rotate(-0.04);
+        ctx.beginPath(); ctx.roundRect ? ctx.roundRect(-30, -4, 60, 8, 4) : ctx.rect(-30, -4, 60, 8); ctx.fill();
+        ctx.restore();
+      });
+      // far raft for the launcher near x26
+      const rx = this.px(25), ry = this.py(0);
+      ctx.fillStyle = '#9c6f3a'; ctx.beginPath();
+      ctx.ellipse(rx, ry + 4, 34, 9, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#c79a5b'; ctx.beginPath();
+      ctx.ellipse(rx, ry - 2, 34, 8, 0, 0, TAU); ctx.fill();
+    }
+    drawReeds() {
+      const ctx = this.ctx; ctx.strokeStyle = '#2f7d46'; ctx.lineWidth = 3;
+      const drawAt = (bx) => {
+        for (let i = 0; i < 5; i++) {
+          const x = bx + i * 7; const sway = Math.sin(this.timeAcc * 1.4 + i) * 6;
+          const h = 34 + (i % 3) * 12;
+          ctx.beginPath(); ctx.moveTo(x, this.py(0) + 6);
+          ctx.quadraticCurveTo(x + sway, this.py(0) - h * .6, x + sway * 1.6, this.py(0) - h); ctx.stroke();
+          ctx.fillStyle = '#6b4a2a';
+          ctx.beginPath(); ctx.ellipse(x + sway * 1.6, this.py(0) - h, 2.6, 7, 0, 0, TAU); ctx.fill();
+        }
+      };
+      drawAt(this.px(0.4)); drawAt(this.px(31.2));
+    }
+    drawCharacters() {
+      const ctx = this.ctx;
+      // swimmers bobbing
+      ctx.font = `${Math.round(this.scale * 0.9)}px serif`; ctx.textAlign = 'center';
+      for (const s of this.swimmers) {
+        const bob = Math.sin(this.timeAcc * 2 + s.ph) * 4;
+        ctx.save(); ctx.beginPath();
+        ctx.ellipse(this.px(s.x), this.py(0) + 6, 16, 6, 0, 0, TAU);
+        ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fill(); ctx.restore();
+        ctx.fillText('🏊', this.px(s.x), this.py(0) + 8 + bob);
+      }
+      // launcher friend on raft
+      ctx.font = `${Math.round(this.scale * 1.1)}px serif`;
+      ctx.fillText('🧑‍🦱', this.px(25.6), this.py(0) - 2);
+      // thrower on mats
+      const emoji = (this.thrower && this.thrower.emoji) || '🧍';
+      const wind = this.round && this.round.t < this.round.tau ? Math.sin(this.timeAcc * 20) * 2 : 0;
+      ctx.font = `${Math.round(this.scale * 1.25)}px serif`;
+      ctx.save(); ctx.translate(this.px(Core.MATS.x), this.py(0) - 2 + wind);
+      ctx.fillText(emoji, 0, 0); ctx.restore();
+    }
+    drawRocks() {
+      const r = this.round; if (!r) return;
+      const ctx = this.ctx;
+      // target rock #1 (with fading trail)
+      if (r.t <= Core.TARGET_LAND_T && !r.targetGone) {
+        for (let k = 0; k < 8; k++) {
+          const tt = r.t - k * 0.05; if (tt < 0) break;
+          const tg = Core.targetState(tt); if (!tg.alive) continue;
+          this.drawRock(this.px(tg.x), this.py(tg.y), 6 - k * 0.4, 1 - k / 9, '#caa06a');
+        }
+      }
+      // rock #2
+      const r2 = this.rock2Pos(r.t);
+      if (r2 && r2.y >= 0 && r2.u >= 0) {
+        for (let k = 0; k < 8; k++) {
+          const tt = r.t - k * 0.05; const p = this.rock2Pos(tt);
+          if (!p || p.y < 0 || p.u < 0) continue;
+          this.drawRock(this.px(p.x), this.py(p.y), 6 - k * 0.4, 1 - k / 9,
+            r.color || (this.thrower && this.thrower.color) || '#777');
+        }
+      }
+    }
+    drawRock(x, y, r, a, c) {
+      const ctx = this.ctx; ctx.globalAlpha = Math.max(0, a);
+      ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.beginPath(); ctx.arc(x - r * .3, y - r * .3, r * .35, 0, TAU); ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+    drawParticles() {
+      const ctx = this.ctx;
+      for (const p of this.particles) {
+        ctx.globalAlpha = Math.max(0, p.life);
+        if (p.kind === 'ring') {
+          ctx.strokeStyle = p.c; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(p.x, p.y, (1 - p.life) * 34 + 4, 0, TAU); ctx.stroke();
+        } else if (p.kind === 'flash') {
+          const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 50 * (1 - p.life) + 8);
+          g.addColorStop(0, 'rgba(255,255,255,.9)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, 50 * (1 - p.life) + 8, 0, TAU); ctx.fill();
+        } else {
+          ctx.fillStyle = p.c; ctx.beginPath();
+          ctx.arc(p.x, p.y, p.kind === 'spark' ? 3 : 2.4, 0, TAU); ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+    setManualPreview(obj) { this.preview = obj; }  // {speed, angleDeg, tau} or null
+
+    drawManualPreview() {
+      const pv = this.preview; if (!pv || this.round) return;
+      const ctx = this.ctx;
+      // Rock #1's full arc, faint
+      ctx.strokeStyle = 'rgba(202,160,106,.55)'; ctx.lineWidth = 2; ctx.setLineDash([2, 5]);
+      ctx.beginPath();
+      for (let t = 0; t <= Core.TARGET_LAND_T; t += 0.03) {
+        const tg = Core.targetState(t);
+        const X = this.px(tg.x), Y = this.py(tg.y);
+        t === 0 ? ctx.moveTo(X, Y) : ctx.lineTo(X, Y);
+      }
+      ctx.stroke();
+      // Rock #2's predicted parabola for the current sliders
+      const theta = pv.angleDeg * Math.PI / 180;
+      const vx = pv.speed * Math.cos(theta), vy = pv.speed * Math.sin(theta);
+      ctx.strokeStyle = 'rgba(255,122,89,.85)'; ctx.lineWidth = 2.5; ctx.setLineDash([6, 5]);
+      ctx.beginPath();
+      for (let u = 0; u < 6; u += 0.03) {
+        const x = Core.MATS.x + vx * u, y = Core.MATS.y + vy * u - 0.5 * Core.G * u * u;
+        if (y < 0) break;
+        const X = this.px(x), Y = this.py(y);
+        u === 0 ? ctx.moveTo(X, Y) : ctx.lineTo(X, Y);
+      }
+      ctx.stroke();
+      // where Rock #1 will be at the chosen release moment (timing cue)
+      const tg = Core.targetState(pv.tau);
+      if (tg.alive) {
+        ctx.setLineDash([]); ctx.fillStyle = 'rgba(202,160,106,.9)';
+        ctx.beginPath(); ctx.arc(this.px(tg.x), this.py(tg.y), 5, 0, TAU); ctx.fill();
+        ctx.fillStyle = '#173a4a'; ctx.font = '700 11px Nunito, sans-serif';
+        ctx.fillText('rock #1 when you release', this.px(tg.x) + 8, this.py(tg.y) - 6);
+      }
+      ctx.setLineDash([]);
+    }
+
+    drawAimHint() {
+      this.drawManualPreview();
+      // faint predicted intercept marker in WATCH mode while aiming
+      if (this.hero || !this.thrower || !this.thrower.params || this.preview) return;
+      const aim = Core.solveIntercept(this.thrower.params.speed, this.thrower.params.tau);
+      if (!aim) return;
+      if (this.round) return;
+      const ctx = this.ctx;
+      const x = this.px(aim.point.x), y = this.py(aim.point.y);
+      ctx.save(); ctx.globalAlpha = 0.35 + Math.sin(this.timeAcc * 3) * 0.15;
+      ctx.strokeStyle = '#ff7a59'; ctx.lineWidth = 2; ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.arc(x, y, 14, 0, TAU); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x - 20, y); ctx.lineTo(x + 20, y); ctx.moveTo(x, y - 20); ctx.lineTo(x, y + 20); ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  global.RockScene = { Scene };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+
+/* ===== app.js ===== */
+/* ============================================================================
+   app.js — wires the DOM controls to the engine (core.js) and the scene.
+   ========================================================================== */
+(function () {
+  'use strict';
+  const Core = window.RockCore, P = window.RockPeople, Charts = window.RockCharts, S = window.RockScene;
+
+  const MC_N = 5000;              // Monte-Carlo throws per person for statistics
+  let people = P.PEOPLE.map(p => ({ ...p, params: { ...p.params } }));
+  let team = 3;                  // 3 men, or all 5
+  let captureRadius = 0.22;      // metres
+  let selectedId = 'theo';
+  let statsCache = {};           // id -> MC result
+  const cssVar = (el, k, v) => el.style.setProperty(k, v);
+
+  const activePeople = () => people.filter(p => p.joins <= team);
+  const byId = id => people.find(p => p.id === id);
+
+  /* ---------------- Hero ---------------- */
+  const hero = new S.Scene(document.getElementById('hero-canvas'), { hero: true });
+  hero.setThrower({ params: byId('theo').params, color: byId('theo').color, emoji: byId('theo').emoji });
+
+  /* ---------------- Arena ---------------- */
+  const tally = { throws: 0, hits: 0, best: Infinity };
+  const arena = new S.Scene(document.getElementById('arena-canvas'), {
+    onResult: (hit, closest) => {
+      tally.throws++;
+      if (hit) tally.hits++;
+      if (!hit && closest < tally.best) tally.best = closest;
+      if (hit) tally.best = Math.min(tally.best, closest);
+      updateHud();
+    },
+  });
+  function setArenaThrower(id) {
+    selectedId = id;
+    const p = byId(id);
+    arena.setThrower({ params: p.params, color: p.color, emoji: p.emoji });
+    document.querySelectorAll('.pick').forEach(b => b.classList.toggle('active', b.dataset.id === id));
+  }
+  function updateHud() {
+    document.getElementById('hud-throws').textContent = tally.throws;
+    document.getElementById('hud-hits').textContent = tally.hits;
+    document.getElementById('hud-rate').textContent =
+      tally.throws ? Math.round(tally.hits / tally.throws * 100) + '%' : '0%';
+    document.getElementById('hud-closest').textContent =
+      tally.best === Infinity ? '—' : Math.round(tally.best * 100) + ' cm';
+  }
+
+  function buildPicker() {
+    const wrap = document.getElementById('thrower-picker');
+    wrap.innerHTML = '';
+    activePeople().forEach(p => {
+      const b = document.createElement('button');
+      b.className = 'pick'; b.dataset.id = p.id; b.style.color = p.color;
+      b.innerHTML = `<span class="av" style="background:${p.color}">${p.emoji}</span>${p.name}`;
+      b.onclick = () => setArenaThrower(p.id);
+      wrap.appendChild(b);
+    });
+    if (!activePeople().some(p => p.id === selectedId)) selectedId = 'theo';
+    setArenaThrower(selectedId);
+  }
+
+  /* ----- mode switching: "you aim" vs "watch a thrower" ----- */
+  const playPanel = document.getElementById('play-panel');
+  const watchPanel = document.getElementById('watch-panel');
+  const PLAYER_COLOR = '#ff7a59';
+  let mode = 'play';
+  function setMode(m) {
+    mode = m;
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === m));
+    playPanel.hidden = m !== 'play';
+    watchPanel.hidden = m !== 'watch';
+    arena.setAuto(false);
+    autoBtn.classList.remove('running'); autoBtn.textContent = '▶ Auto-throw';
+    arena.round = null;
+    if (m === 'play') {
+      arena.setThrower({ params: null, color: PLAYER_COLOR, emoji: '🧍' });
+      updatePreview();
+    } else {
+      arena.setManualPreview(null);
+      setArenaThrower(selectedId);
+    }
+  }
+  document.querySelectorAll('.mode-btn').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+
+  /* ----- manual aim controls ----- */
+  const aimPower = document.getElementById('aim-power');
+  const aimAngle = document.getElementById('aim-angle');
+  const aimDelay = document.getElementById('aim-delay');
+  function aimVals() { return { speed: +aimPower.value, angleDeg: +aimAngle.value, tau: +aimDelay.value }; }
+  function updatePreview() {
+    document.getElementById('lab-power').innerHTML = (+aimPower.value).toFixed(1) + '&nbsp;m/s';
+    document.getElementById('lab-angle').textContent = aimAngle.value + '°';
+    document.getElementById('lab-delay').innerHTML = (+aimDelay.value).toFixed(2) + '&nbsp;s';
+    if (mode === 'play') arena.setManualPreview(aimVals());
+  }
+  [aimPower, aimAngle, aimDelay].forEach(s => s.oninput = updatePreview);
+  document.getElementById('btn-launch').onclick = () => {
+    const a = aimVals();
+    arena.startManual(a.speed, a.angleDeg, a.tau, PLAYER_COLOR);
+  };
+  document.getElementById('btn-perfect').onclick = () => {
+    // pick a strong arm and let the engine solve the exact lead, then set sliders
+    const sol = Core.solveIntercept(+aimPower.value, +aimDelay.value);
+    if (!sol) { arena.showFlash('too weak — add power', false); return; }
+    aimAngle.value = Math.round(sol.theta * 180 / Math.PI);
+    updatePreview();
+    arena.startManual(+aimPower.value, +aimAngle.value, +aimDelay.value, '#1f9e8e');
+  };
+
+  document.getElementById('btn-throw').onclick = () => arena.throwOnce();
+  const autoBtn = document.getElementById('btn-auto');
+  autoBtn.onclick = () => {
+    const on = !arena.auto;
+    arena.setAuto(on);
+    autoBtn.classList.toggle('running', on);
+    autoBtn.textContent = on ? '⏸ Stop auto' : '▶ Auto-throw';
+  };
+  document.getElementById('btn-reset').onclick = () => {
+    tally.throws = 0; tally.hits = 0; tally.best = Infinity; updateHud();
+  };
+  const crSlider = document.getElementById('slider-cr');
+  crSlider.oninput = () => {
+    captureRadius = +crSlider.value / 100;
+    document.getElementById('cr-label').textContent = crSlider.value + ' cm';
+    arena.setCaptureRadius(captureRadius);
+    debounceStats();
+  };
+
+  /* ---------------- Cast cards ---------------- */
+  const STAT_DEFS = [
+    { k: 'speed', label: 'Arm power', min: 8, max: 34 },
+    { k: 'angleSigma', label: 'Aim', min: 0.07, max: 0.018, inv: true },
+    { k: 'timeSigma', label: 'Timing', min: 0.16, max: 0.02, inv: true },
+    { k: 'speedSigma', label: 'Consistency', min: 0.10, max: 0.02, inv: true },
+  ];
+  function buildCast() {
+    const grid = document.getElementById('cast-grid');
+    grid.innerHTML = '';
+    people.forEach(p => {
+      const card = document.createElement('div');
+      card.className = 'cast-card' + (p.joins <= team ? '' : ' dim');
+      card.style.setProperty('--c', p.color);
+      const groupLabel = P.GROUPS[p.group].label;
+      let bars = '';
+      STAT_DEFS.forEach(d => {
+        const v = p.params[d.k];
+        let frac = (v - d.min) / (d.max - d.min);
+        frac = Math.max(0.05, Math.min(1, frac));
+        bars += `<div class="stat-bar"><label>${d.label}</label>
+          <div class="track"><div class="fill" style="width:${(frac * 100).toFixed(0)}%"></div></div>
+          <span class="val">${Math.round(frac * 99)}</span></div>`;
+      });
+      const st = statsCache[p.id];
+      let verdict = '';
+      if (st) verdict = st.reachable
+        ? `≈ ${fmt(st.expected)} throws to first hit`
+        : `Can’t reach the arc 😬`;
+      card.innerHTML = `
+        <div class="who"><div class="ava">${p.emoji}</div>
+          <div><h3>${p.name}</h3><small>${groupLabel}</small></div></div>
+        <p class="desc">${p.desc}</p>
+        ${bars}
+        <div class="verdict">${verdict}</div>`;
+      grid.appendChild(card);
+    });
+    // genetics note about the three men
+    const men = people.filter(p => p.group === 'male20');
+    const vals = men.map(m => statsCache[m.id] ? fmt(statsCache[m.id].expected) : '…');
+    document.getElementById('genetics-note').innerHTML =
+      `Same age, same sex, three different arms: <strong>${men[0].name}</strong> needs about ` +
+      `<strong>${vals[0]}</strong>, <strong>${men[1].name}</strong> about <strong>${vals[1]}</strong>, ` +
+      `and <strong>${men[2].name}</strong> about <strong>${vals[2]}</strong> throws. That gap is pure ` +
+      `genetic variability — hit “re-roll” to draw a fresh trio from the same population.`;
+  }
+
+  document.querySelectorAll('.team-btn').forEach(b => {
+    b.onclick = () => {
+      document.querySelectorAll('.team-btn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      team = +b.dataset.team;
+      buildPicker(); buildCast(); recomputeStats(); populateMethodThrower();
+    };
+  });
+  document.getElementById('btn-reroll').onclick = () => {
+    const fresh = P.rollGenetics((Math.random() * 1e9) | 0);
+    people = fresh.map(p => ({ ...p, params: { ...p.params } }));
+    setArenaThrower(selectedId);
+    arena.setThrower({ ...arena.thrower, params: byId(selectedId).params });
+    buildCast(); recomputeStats(); populateMethodThrower();
+  };
+
+  /* ---------------- Statistics ---------------- */
+  function fmt(n) {
+    if (n === Infinity) return '∞';
+    if (n >= 100) return Math.round(n / 5) * 5 + '';
+    if (n >= 10) return Math.round(n) + '';
+    return n.toFixed(1);
+  }
+  function recomputeStats() {
+    statsCache = {};
+    activePeople().forEach(p => {
+      statsCache[p.id] = Core.runMonteCarlo(p, p.params, captureRadius, MC_N, 4242);
+    });
+    renderStatsTable();
+    renderProbChart();
+    renderTeam();
+    buildCast();
+  }
+  function renderStatsTable() {
+    const tb = document.querySelector('#stats-table tbody');
+    tb.innerHTML = '';
+    activePeople().forEach(p => {
+      const st = statsCache[p.id];
+      const tr = document.createElement('tr');
+      if (!st.reachable) {
+        tr.innerHTML = `<td><span class="nm"><span class="dot" style="background:${p.color}"></span>${p.name}</span></td>
+          <td class="unreach">unreachable</td><td class="unreach">never</td><td>—</td><td>—</td>`;
+      } else {
+        const c50 = Core.throwsForConfidence(st.p, 0.5);
+        const c95 = Core.throwsForConfidence(st.p, 0.95);
+        tr.innerHTML = `<td><span class="nm"><span class="dot" style="background:${p.color}"></span>${p.name}</span></td>
+          <td class="big">${(st.p * 100).toFixed(1)}%</td>
+          <td class="big">${fmt(st.expected)}</td>
+          <td>${c50}</td><td>${c95}</td>`;
+      }
+      tb.appendChild(tr);
+    });
+  }
+  function renderProbChart() {
+    const series = activePeople().filter(p => statsCache[p.id].reachable)
+      .map(p => ({ p: statsCache[p.id].p, color: p.color }));
+    const exps = activePeople().map(p => statsCache[p.id].expected).filter(e => e !== Infinity);
+    const maxK = Math.min(260, Math.max(24, Math.ceil((Math.max(...exps, 8)) * 2.4)));
+    Charts.probCurves(document.getElementById('prob-chart'), series, maxK);
+    document.getElementById('prob-legend').innerHTML = activePeople()
+      .map(p => `<span class="lg"><i style="background:${p.color}"></i>${p.name}</span>`).join('');
+  }
+
+  /* ---------------- Methods ---------------- */
+  let methodThrowerId = 'marcus';
+  const activeMethods = new Set();
+  function populateMethodThrower() {
+    const sel = document.getElementById('method-thrower');
+    sel.innerHTML = '';
+    activePeople().forEach(p => {
+      const o = document.createElement('option');
+      o.value = p.id; o.textContent = `${p.name} — ${P.GROUPS[p.group].label}`;
+      sel.appendChild(o);
+    });
+    if (!activePeople().some(p => p.id === methodThrowerId)) methodThrowerId = activePeople()[0].id;
+    sel.value = methodThrowerId;
+    renderMethods();
+  }
+  function buildMethodChips() {
+    const wrap = document.getElementById('method-chips');
+    wrap.innerHTML = '';
+    P.METHODS.forEach(m => {
+      const c = document.createElement('button');
+      c.className = 'chip'; c.dataset.id = m.id;
+      c.innerHTML = `<span class="cico">${m.icon}</span>
+        <span class="ctxt"><b>${m.name}</b><span>${m.desc}</span></span>
+        <span class="ctick">✓</span>`;
+      c.onclick = () => {
+        c.classList.toggle('on');
+        activeMethods.has(m.id) ? activeMethods.delete(m.id) : activeMethods.add(m.id);
+        renderMethods();
+      };
+      wrap.appendChild(c);
+    });
+  }
+  document.getElementById('method-thrower').onchange = e => { methodThrowerId = e.target.value; renderMethods(); };
+
+  function renderMethods() {
+    const p = byId(methodThrowerId);
+    const base = Core.runMonteCarlo(p, p.params, captureRadius, MC_N, 77);
+    // single-method efficacy bars
+    const bars = P.METHODS.map(m => {
+      const params = P.applyMethods(p.params, [m.id]);
+      const r = Core.runMonteCarlo(p, params, captureRadius, MC_N, 77);
+      let reduce = 0;
+      if (base.reachable && r.reachable && base.expected > 0)
+        reduce = Math.max(0, (base.expected - r.expected) / base.expected);
+      if (!base.reachable && r.reachable) reduce = 1;     // newly possible at all
+      return { label: `${m.icon} ${m.name}`, value: reduce, color: p.color, id: m.id };
+    }).sort((a, b) => b.value - a.value);
+    Charts.barChart(document.getElementById('method-chart'), bars);
+
+    // combined summary for the currently toggled set
+    const combo = P.applyMethods(p.params, [...activeMethods]);
+    const after = Core.runMonteCarlo(p, combo, captureRadius, MC_N, 77);
+    const sum = document.getElementById('method-summary');
+    const baseTxt = base.reachable ? fmt(base.expected) : 'never (can’t reach)';
+    if (activeMethods.size === 0) {
+      sum.innerHTML = `<b>${p.name}</b> currently needs about <b>${baseTxt}</b> throws to land a hit. ` +
+        `Switch on some techniques above to see that number drop.`;
+    } else {
+      const afterTxt = after.reachable ? fmt(after.expected) : 'still never';
+      let pct = (base.reachable && after.reachable)
+        ? Math.round((1 - after.expected / base.expected) * 100) : null;
+      sum.innerHTML = `With <b>${activeMethods.size}</b> method${activeMethods.size > 1 ? 's' : ''} on, ` +
+        `<b>${p.name}</b> goes from about <b>${baseTxt}</b> to <b>${afterTxt}</b> throws` +
+        (pct !== null ? ` — roughly <b>${pct}% fewer</b>. ✨` : '.');
+    }
+  }
+
+  /* ---------------- Team ---------------- */
+  function renderTeam() {
+    // cumulative teams in the order people joined the river
+    const order = [...activePeople()].sort((a, b) => a.joins - b.joins || a.name.localeCompare(b.name));
+    const labels = [];
+    const points = [];
+    let cum = [];
+    order.forEach((p, i) => {
+      cum.push(p);
+      const ps = cum.map(x => statsCache[x.id]).filter(s => s.reachable).map(s => s.p);
+      const pRound = 1 - ps.reduce((acc, pi) => acc * (1 - pi), 1);
+      const rounds = pRound > 0 ? 1 / pRound : Infinity;
+      points.push({ label: `${i + 1}${i + 1 === cum.length && p.joins === 5 ? ' (+' + p.name + ')' : ''}`,
+        rounds: rounds === Infinity ? 0 : rounds, n: i + 1 });
+    });
+    Charts.teamBars(document.getElementById('team-chart'), points);
+
+    // readout: solo best vs whole team
+    const ro = document.getElementById('team-readout');
+    const psAll = order.map(x => statsCache[x.id]).filter(s => s.reachable).map(s => s.p);
+    const pTeam = 1 - psAll.reduce((a, pi) => a * (1 - pi), 1);
+    const bestSolo = order.reduce((b, p) => {
+      const s = statsCache[p.id];
+      return (s.reachable && s.p > (b.p || 0)) ? { p: s.p, name: p.name } : b;
+    }, {});
+    ro.innerHTML = `
+      <div class="row"><span class="lab">Best lone thrower<small>${bestSolo.name || '—'}, firing solo</small></span>
+        <span class="num">${bestSolo.p ? fmt(1 / bestSolo.p) : '∞'}<small style="font-size:.7rem;color:#3c6173"> rounds</small></span></div>
+      <div class="row"><span class="lab">Whole team together<small>${order.length} people, everyone throws each round</small></span>
+        <span class="num">${pTeam > 0 ? fmt(1 / pTeam) : '∞'}<small style="font-size:.7rem;color:#3c6173"> rounds</small></span></div>
+      <div class="row"><span class="lab">Team hit chance per round<small>1 − ∏(1 − pᵢ)</small></span>
+        <span class="num">${(pTeam * 100).toFixed(0)}%</span></div>`;
+  }
+
+  /* ---------------- debounce + boot ---------------- */
+  let statsTimer = null;
+  function debounceStats() { clearTimeout(statsTimer); statsTimer = setTimeout(() => { recomputeStats(); renderMethods(); }, 180); }
+
+  buildPicker();
+  buildMethodChips();
+  buildCast();
+  recomputeStats();
+  populateMethodThrower();
+  updateHud();
+  updatePreview();
+  setMode('play');
+})();
+
+</script>
+</body>
+</html>
