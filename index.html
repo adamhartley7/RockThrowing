@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Rock vs. Rock — the surprisingly deep art of hitting a thrown rock with another rock</title>
+<meta name="description" content="An interactive riverside explainer about intercepting a rock in mid-air with a second rock: physics, human variability, demographics, and the statistics of how many throws it really takes." />
+<style>
+/* ============================================================= THEME ===== */
+:root{
+  --sky-top:#5fb8ff; --sky-mid:#9fd9ff; --sky-horizon:#dff3ff;
+  --sun:#ffe680; --sun-core:#fff6cf;
+  --water:#2e9fc4; --water-deep:#15678c; --foam:#eafcff;
+  --grass:#7cc36b; --grass-dk:#54a64c; --sand:#ecd9a3;
+  --ink:#0c2230; --ink-soft:#3a5563; --paper:#f7fcff;
+  --coral:#ff6f59; --gold:#ffc24b; --teal:#16b8a6; --grape:#7a5cf0;
+  --card:rgba(255,255,255,.72); --card-line:rgba(255,255,255,.9);
+  --shadow:0 10px 30px rgba(12,60,90,.18);
+  --m:#2e6fdb; --m2:#26b0a2; --m3:#7a5cf0; --boy:#ff9f43; --fem:#ff5d8f;
+  --r:18px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; color:var(--ink); font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+  background:linear-gradient(180deg,#bfe8ff 0%,#d9f3ff 18%,#e9f8ff 38%,#eafaff 100%);
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3{line-height:1.12; margin:0 0 .4em; font-weight:800; letter-spacing:-.01em}
+h2{font-size:clamp(1.5rem,3.4vw,2.4rem)}
+h3{font-size:1.15rem}
+p{margin:0 0 1em}
+a{color:var(--m)}
+.wrap{max-width:1060px; margin:0 auto; padding:0 22px}
+.eyebrow{display:inline-block; font-size:.74rem; font-weight:800; letter-spacing:.16em;
+  text-transform:uppercase; color:var(--m); background:rgba(46,111,219,.1);
+  padding:5px 12px; border-radius:999px; margin-bottom:14px}
+.lead{font-size:1.12rem; color:var(--ink-soft); max-width:62ch}
+.muted{color:var(--ink-soft)}
+small{color:var(--ink-soft)}
+
+/* ============================================================= NAV ===== */
+nav{position:sticky; top:0; z-index:50; backdrop-filter:blur(10px);
+  background:rgba(233,248,255,.72); border-bottom:1px solid rgba(46,111,219,.14)}
+nav .wrap{display:flex; align-items:center; gap:6px; height:56px; overflow-x:auto}
+nav .brand{font-weight:900; margin-right:auto; white-space:nowrap; letter-spacing:-.02em}
+nav .brand span{color:var(--coral)}
+nav a.lnk{color:var(--ink-soft); text-decoration:none; font-weight:600; font-size:.9rem;
+  padding:7px 11px; border-radius:999px; white-space:nowrap}
+nav a.lnk:hover{background:rgba(46,111,219,.12); color:var(--m)}
+
+/* ============================================================= HERO ===== */
+header.hero{position:relative; height:min(86vh,720px); min-height:520px; overflow:hidden}
+#heroCanvas{position:absolute; inset:0; width:100%; height:100%; display:block}
+.hero-copy{position:relative; z-index:2; height:100%; display:flex; flex-direction:column;
+  justify-content:flex-end; padding-bottom:7vh; pointer-events:none}
+.hero-copy .wrap{pointer-events:auto}
+.hero h1{font-size:clamp(2.1rem,6vw,4.2rem); color:#fff; max-width:18ch;
+  text-shadow:0 4px 26px rgba(8,40,60,.45)}
+.hero h1 em{font-style:normal; color:var(--gold)}
+.hero .lead{color:#eaf7ff; text-shadow:0 2px 14px rgba(8,40,60,.5); font-size:1.18rem}
+.hero-cta{display:flex; gap:12px; flex-wrap:wrap; margin-top:18px}
+.btn{appearance:none; border:0; cursor:pointer; font-weight:800; font-size:.96rem;
+  padding:13px 22px; border-radius:999px; color:#fff; background:var(--coral);
+  box-shadow:0 8px 22px rgba(255,111,89,.45); transition:transform .12s ease, box-shadow .12s}
+.btn:hover{transform:translateY(-2px)}
+.btn.ghost{background:rgba(255,255,255,.9); color:var(--ink); box-shadow:var(--shadow)}
+.btn.small{padding:9px 16px; font-size:.86rem}
+.btn:disabled{opacity:.5; cursor:default; transform:none}
+.scrollhint{position:absolute; left:50%; bottom:16px; transform:translateX(-50%); z-index:3;
+  color:#fff; opacity:.85; font-size:.8rem; letter-spacing:.1em; text-transform:uppercase;
+  animation:bob 2.2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,8px)}}
+
+/* ============================================================= SECTIONS ===== */
+section{padding:72px 0; position:relative}
+section.alt{background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0))}
+.wave{display:block; width:100%; height:48px; margin-top:-1px}
+.card{background:var(--card); border:1px solid var(--card-line); border-radius:var(--r);
+  box-shadow:var(--shadow); padding:22px; backdrop-filter:blur(6px)}
+.grid{display:grid; gap:20px}
+@media(min-width:780px){.grid.two{grid-template-columns:1fr 1fr}
+  .grid.side{grid-template-columns:1.35fr 1fr}}
+.pill{display:inline-flex; align-items:center; gap:7px; background:rgba(46,111,219,.1);
+  color:var(--m); font-weight:700; font-size:.82rem; padding:5px 12px; border-radius:999px}
+.callout{border-left:4px solid var(--gold); background:rgba(255,194,75,.12);
+  padding:12px 16px; border-radius:0 12px 12px 0; margin:14px 0}
+
+/* canvases */
+.scene-frame{position:relative; border-radius:var(--r); overflow:hidden; box-shadow:var(--shadow);
+  background:linear-gradient(180deg,var(--sky-mid),var(--water-deep))}
+canvas.scene{display:block; width:100%; height:auto; aspect-ratio:16/10}
+.badge{position:absolute; top:14px; left:14px; z-index:3; background:rgba(12,34,48,.62);
+  color:#fff; font-weight:700; padding:7px 13px; border-radius:999px; font-size:.85rem;
+  backdrop-filter:blur(4px)}
+.verdict{position:absolute; top:14px; right:14px; z-index:3; font-weight:900; font-size:1rem;
+  padding:8px 16px; border-radius:999px; opacity:0; transform:scale(.8); transition:.25s}
+.verdict.show{opacity:1; transform:scale(1)}
+.verdict.hit{background:#1fbf6b; color:#fff; box-shadow:0 8px 20px rgba(31,191,107,.5)}
+.verdict.miss{background:#ff5d5d; color:#fff; box-shadow:0 8px 20px rgba(255,93,93,.5)}
+
+/* controls */
+.controls{display:grid; gap:16px}
+.ctrl label{display:flex; justify-content:space-between; font-weight:700; font-size:.88rem; margin-bottom:6px}
+.ctrl label b{color:var(--m); font-variant-numeric:tabular-nums}
+input[type=range]{width:100%; -webkit-appearance:none; height:7px; border-radius:999px;
+  background:linear-gradient(90deg,var(--m),var(--teal)); outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:22px; height:22px;
+  border-radius:50%; background:#fff; border:3px solid var(--m); cursor:pointer; box-shadow:0 2px 6px rgba(0,0,0,.25)}
+input[type=range]::-moz-range-thumb{width:20px; height:20px; border-radius:50%; background:#fff;
+  border:3px solid var(--m); cursor:pointer}
+.row{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+.stat{display:flex; flex-direction:column; gap:2px}
+.stat .v{font-size:1.6rem; font-weight:900; font-variant-numeric:tabular-nums; line-height:1}
+.stat .k{font-size:.75rem; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.06em}
+.statrow{display:flex; gap:26px; flex-wrap:wrap}
+
+/* toggles */
+.toggle{display:flex; gap:12px; align-items:flex-start; padding:12px 14px; border-radius:14px;
+  background:rgba(255,255,255,.6); border:1px solid rgba(46,111,219,.16); cursor:pointer; transition:.15s}
+.toggle:hover{background:rgba(255,255,255,.85)}
+.toggle.on{background:rgba(22,184,166,.14); border-color:var(--teal)}
+.toggle input{margin-top:3px; width:18px; height:18px; accent-color:var(--teal)}
+.toggle .tt{font-weight:800}
+.toggle .td{font-size:.83rem; color:var(--ink-soft)}
+
+/* people chips */
+.people{display:flex; gap:10px; flex-wrap:wrap; margin:6px 0 16px}
+.chip{display:flex; align-items:center; gap:8px; background:rgba(255,255,255,.7);
+  border:1px solid rgba(0,0,0,.06); padding:6px 12px 6px 8px; border-radius:999px; font-weight:700; font-size:.86rem}
+.dot{width:14px; height:14px; border-radius:50%}
+
+table.data{width:100%; border-collapse:collapse; font-size:.9rem}
+table.data th,table.data td{padding:9px 10px; text-align:right; border-bottom:1px solid rgba(0,0,0,.08)}
+table.data th:first-child,table.data td:first-child{text-align:left}
+table.data th{font-size:.74rem; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-soft)}
+table.data tr:hover td{background:rgba(46,111,219,.05)}
+.bar{height:11px; border-radius:999px; background:rgba(0,0,0,.08); overflow:hidden; min-width:60px}
+.bar>i{display:block; height:100%; border-radius:999px}
+
+footer{padding:54px 0 70px; color:var(--ink-soft); font-size:.92rem}
+footer .src{font-size:.82rem}
+footer a{color:var(--m)}
+hr.soft{border:0; border-top:1px solid rgba(0,0,0,.08); margin:22px 0}
+.kicker{font-weight:900; color:var(--coral); letter-spacing:.04em; text-transform:uppercase; font-size:.8rem}
+.fade{opacity:0; transform:translateY(18px); transition:opacity .7s ease, transform .7s ease}
+.fade.in{opacity:1; transform:none}
+@media(prefers-reduced-motion:reduce){.fade{opacity:1; transform:none; transition:none}
+  .scrollhint{animation:none}}
+.legend{display:flex; gap:16px; flex-wrap:wrap; font-size:.82rem; margin-top:10px}
+.legend span{display:inline-flex; align-items:center; gap:6px}
+.legend i{width:12px; height:12px; border-radius:3px; display:inline-block}
+.progress{height:8px; border-radius:999px; background:rgba(0,0,0,.1); overflow:hidden; margin:10px 0}
+.progress>i{display:block; height:100%; width:0; background:linear-gradient(90deg,var(--teal),var(--m)); transition:width .1s}
+</style>
+</head>
+<body>
+
+<!-- =================================================== NAV =================== -->
+<nav><div class="wrap">
+  <div class="brand">Rock<span>vs</span>Rock</div>
+  <a class="lnk" href="#problem">The Problem</a>
+  <a class="lnk" href="#lab">Throw Lab</a>
+  <a class="lnk" href="#anatomy">Anatomy</a>
+  <a class="lnk" href="#three">3 Throwers</a>
+  <a class="lnk" href="#five">5 Throwers</a>
+  <a class="lnk" href="#methods">Boost Aim</a>
+  <a class="lnk" href="#stats">The Stats</a>
+</div></nav>
+
+<!-- =================================================== HERO ================== -->
+<header class="hero">
+  <canvas id="heroCanvas"></canvas>
+  <div class="hero-copy"><div class="wrap">
+    <div class="eyebrow" style="background:rgba(255,255,255,.25);color:#fff">A sunny day by the river</div>
+    <h1>Can you hit a <em>flying rock</em> with another rock?</h1>
+    <p class="lead">One rock is already arcing over the water. Now throw a second to smack it out of the air — mid-flight, mid-river. It is harder, and far more interesting, than it sounds. Let's pull it apart, person by person, throw by throw.</p>
+    <div class="hero-cta">
+      <a class="btn" href="#lab">Try the Throw Lab</a>
+      <a class="btn ghost" href="#problem">Why it's hard</a>
+    </div>
+  </div></div>
+  <div class="scrollhint">scroll ↓</div>
+</header>
+<svg class="wave" viewBox="0 0 1440 48" preserveAspectRatio="none"><path fill="#eafaff" d="M0,24 C240,48 480,0 720,18 C960,36 1200,8 1440,26 L1440,48 L0,48 Z"/></svg>
+
+<!-- =================================================== PROBLEM =============== -->
+<section id="problem">
+  <div class="wrap">
+    <div class="fade">
+      <span class="eyebrow">The Problem</span>
+      <h2>Five hard things, all happening at once</h2>
+      <p class="lead">Throwing a rock at a <em>still</em> target is already a feat of motor control. Now the target is a rock you (or a friend) launched a moment ago — small, fast, and falling under gravity. To connect, your throw has to be right in five ways simultaneously.</p>
+    </div>
+    <div class="grid two" style="margin-top:26px">
+      <div class="card fade">
+        <h3>① It's an interception, not a shot</h3>
+        <p class="muted">You can't aim where the target <em>is</em> — by the time your rock arrives it has moved. You must aim where it <em>will be</em>, solving for a future meeting point in the air.</p>
+        <h3>② Two parabolas must kiss</h3>
+        <p class="muted">Both rocks fall under gravity. Success means two curved paths cross the same point in space <em>at the same instant</em> — a coincidence you have to engineer.</p>
+        <h3>③ Timing is a third dimension</h3>
+        <p class="muted">Release a fraction of a second early or late and the meeting point slides metres away. Position, angle <em>and</em> the clock all have to line up.</p>
+      </div>
+      <div class="card fade">
+        <h3>④ The target is smallest where it's slowest</h3>
+        <p class="muted">Near the top of its arc — the <em>apex</em> — the target almost hovers, giving you the widest timing window. Everywhere else it's racing past.</p>
+        <h3>⑤ You are not a machine</h3>
+        <p class="muted">Every throw varies a little in speed, angle and release time. That spread — different for every person — is what turns "possible" into "how many tries will it take?"</p>
+        <div class="callout"><b>The big idea:</b> a hit isn't a yes/no skill. It's a <em>probability per throw</em>. Shrink your wobble or widen your window, and that probability climbs — and the expected number of throws falls.</div>
+      </div>
+    </div>
+  </div>
+</section>
+<svg class="wave" viewBox="0 0 1440 48" preserveAspectRatio="none"><path fill="#ffffff" fill-opacity=".5" d="M0,20 C240,0 480,44 720,24 C960,4 1200,40 1440,18 L1440,48 L0,48 Z"/></svg>
+
+<!-- =================================================== LAB =================== -->
+<section id="lab" class="alt">
+  <div class="wrap">
+    <div class="fade">
+      <span class="eyebrow">Throw Lab · the centerpiece</span>
+      <h2>Throw the second rock yourself</h2>
+      <p class="lead">A friend on the left jetty has just lobbed Rock&nbsp;①  across the river. You're on the right mat. Set your <b>speed</b>, <b>angle</b> and <b>release timing</b>, then throw Rock&nbsp;② to intercept it over the water. Closest approach is shown — get inside the hit ring to connect.</p>
+    </div>
+    <div class="grid side" style="margin-top:24px">
+      <div class="scene-frame fade">
+        <div class="badge" id="labBadge">Ready</div>
+        <div class="verdict" id="labVerdict"></div>
+        <canvas id="labCanvas" class="scene"></canvas>
+      </div>
+      <div class="card fade">
+        <div class="controls">
+          <div class="ctrl">
+            <label>Rock ② launch speed <b><span id="vSpeed">15.0</span> m/s</b></label>
+            <input id="sSpeed" type="range" min="8" max="24" step="0.1" value="15">
+          </div>
+          <div class="ctrl">
+            <label>Launch angle (up & left) <b><span id="vAngle">125</span>°</b></label>
+            <input id="sAngle" type="range" min="96" max="162" step="1" value="125">
+          </div>
+          <div class="ctrl">
+            <label>Release delay after Rock ① <b><span id="vDelay">0.30</span> s</b></label>
+            <input id="sDelay" type="range" min="0" max="1.2" step="0.01" value="0.30">
+          </div>
+          <div class="statrow">
+            <div class="stat"><span class="v" id="labClosest">—</span><span class="k">closest pass</span></div>
+            <div class="stat"><span class="v" id="labCount">0</span><span class="k">your throws</span></div>
+            <div class="stat"><span class="v" id="labHits">0</span><span class="k">hits</span></div>
+          </div>
+          <div class="row">
+            <button class="btn" id="labThrow">Throw! 🪨</button>
+            <button class="btn ghost small" id="labSolve">Show me the solution</button>
+          </div>
+          <small class="muted">Tip: the easiest connection is up near Rock ①'s <b>apex</b>, where it briefly hangs. The hit ring is generous on purpose — real rocks are tiny.</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<svg class="wave" viewBox="0 0 1440 48" preserveAspectRatio="none"><path fill="#eafaff" d="M0,26 C240,6 480,46 720,22 C960,2 1200,42 1440,20 L1440,48 L0,48 Z"/></svg>
+
+<!-- =================================================== ANATOMY =============== -->
+<section id="anatomy">
+  <div class="wrap">
+    <div class="fade">
+      <span class="eyebrow">Anatomy of a Miss</span>
+      <h2>Three wobbles that spoil a throw</h2>
+      <p class="lead">No one launches the exact same rock twice. Three little errors — in <b>speed</b>, <b>angle</b> and <b>release timing</b> — scatter where your rock actually crosses the target's path. Drag the wobble up and watch the spray of outcomes widen around the bullseye.</p>
+    </div>
+    <div class="grid side" style="margin-top:24px">
+      <div class="scene-frame fade" style="background:linear-gradient(180deg,#bfe8ff,#7fc9e6)">
+        <div class="badge">Where Rock ② crosses · 600 throws</div>
+        <canvas id="anatomyCanvas" class="scene"></canvas>
+      </div>
+      <div class="card fade">
+        <div class="controls">
+          <div class="ctrl"><label>Speed wobble (σ) <b><span id="vAs">1.2</span> m/s</b></label>
+            <input id="aSpeed" type="range" min="0.2" max="3.5" step="0.1" value="1.2"></div>
+          <div class="ctrl"><label>Angle wobble (σ) <b><span id="vAa">3.5</span>°</b></label>
+            <input id="aAngle" type="range" min="0.5" max="9" step="0.1" value="3.5"></div>
+          <div class="ctrl"><label>Timing wobble (σ) <b><span id="vAt">40</span> ms</b></label>
+            <input id="aTime" type="range" min="5" max="120" step="1" value="40"></div>
+          <div class="statrow">
+            <div class="stat"><span class="v" id="anHit">—</span><span class="k">would-be hits</span></div>
+            <div class="stat"><span class="v" id="anSpread">—</span><span class="k">spread (1σ)</span></div>
+          </div>
+          <div class="callout"><b>Notice:</b> angle wobble usually hurts most — a tiny twist at release is multiplied by the long flight to the target. That's why <em>steadiness</em> beats raw power for accuracy.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<svg class="wave" viewBox="0 0 1440 48" preserveAspectRatio="none"><path fill="#ffffff" fill-opacity=".5" d="M0,20 C240,40 480,0 720,22 C960,44 1200,4 1440,24 L1440,48 L0,48 Z"/></svg>
+
+<!-- =================================================== THREE ================= -->
+<section id="three" class="alt">
+  <div class="wrap">
+    <div class="fade">
+      <span class="eyebrow">Three Throwers</span>
+      <h2>Same age, same sex — still different humans</h2>
+      <p class="lead">Meet three twenty-year-old men on the riverbank. On paper they're "the same." But genes, training and a thousand tiny differences give each his own throwing speed and steadiness — so each has his own hit rate, and his own expected number of throws to finally connect.</p>
+    </div>
+    <div class="people fade" id="threePeople"></div>
+    <div class="grid side" style="margin-top:8px">
+      <div class="card fade">
+        <h3>Throws to first hit — simulated</h3>
+        <canvas id="threeChart" class="scene" style="aspect-ratio:16/9;background:transparent;box-shadow:none"></canvas>
+        <div class="legend" id="threeLegend"></div>
+        <div class="progress" id="threeProg" style="display:none"><i></i></div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn" id="threeRun">Run 2,000 throws each</button>
+          <button class="btn ghost small" id="threeVolley">Throw together (volley)</button>
+        </div>
+      </div>
+      <div class="card fade">
+        <h3>The numbers</h3>
+        <table class="data" id="threeTable">
+          <thead><tr><th>Thrower</th><th>Hit / throw</th><th>Avg throws</th><th>90% by</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <div class="callout" id="threeNote"><b>Run the sim</b> to fill this in. Watch how a small edge in steadiness compounds into far fewer throws.</div>
+      </div>
+    </div>
+  </div>
+</section>
+<svg class="wave" viewBox="0 0 1440 48" preserveAspectRatio="none"><path fill="#eafaff" d="M0,24 C240,4 480,44 720,22 C960,2 1200,42 1440,22 L1440,48 L0,48 Z"/></svg>
+
+<!-- =================================================== FIVE ================== -->
+<section id="five">
+  <div class="wrap">
+    <div class="fade">
+      <span class="eyebrow">Five Throwers</span>
+      <h2>Now a 10-year-old boy and a 20-year-old woman join in</h2>
+      <p class="lead">The riverside crowd grows. A child's developing coordination means lower throwing speed and more wobble. An adult woman, on average, throws with lower overarm velocity than an adult man — one of the largest known sex differences in motor performance — while her aim is typically just as good. Watch what that does to the throws-to-hit.</p>
+    </div>
+    <div class="people fade" id="fivePeople"></div>
+    <div class="grid side" style="margin-top:8px">
+      <div class="card fade">
+        <h3>Expected throws to a hit — everyone</h3>
+        <canvas id="fiveChart" class="scene" style="aspect-ratio:16/9;background:transparent;box-shadow:none"></canvas>
+        <div class="progress" id="fiveProg" style="display:none"><i></i></div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn" id="fiveRun">Simulate all five</button>
+        </div>
+      </div>
+      <div class="card fade">
+        <h3>Reading it fairly</h3>
+        <p class="muted">These bars are <b>group averages</b>, not anyone's destiny. The distributions overlap hugely: plenty of women out-throw plenty of men, and a practised child can beat an idle adult.</p>
+        <div class="callout"><b>The honest story:</b> the gap here is driven mostly by <em>reaching the interception at all</em>. Our weaker throwers sit right at the edge of the speed they need — which is exactly why, in the next section, raw-speed tricks help them far more than they help the strong throwers.</div>
+        <table class="data" id="fiveTable">
+          <thead><tr><th>Thrower</th><th>Hit / throw</th><th>Avg throws</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+<svg class="wave" viewBox="0 0 1440 48" preserveAspectRatio="none"><path fill="#ffffff" fill-opacity=".5" d="M0,20 C240,44 480,0 720,24 C960,46 1200,2 1440,22 L1440,48 L0,48 Z"/></svg>
+
+<!-- =================================================== METHODS =============== -->
+<section id="methods" class="alt">
+  <div class="wrap">
+    <div class="fade">
+      <span class="eyebrow">Boost Your Aim</span>
+      <h2>Ways to need fewer throws</h2>
+      <p class="lead">Pick a thrower, switch on some techniques, and watch their hit-per-throw and expected throws update live. The leaderboard ranks each method by how many throws it saves — and the winner is different depending on <em>who</em> is throwing.</p>
+    </div>
+    <div class="row fade" style="margin:8px 0 18px; gap:8px">
+      <span class="muted" style="font-weight:700">Thrower:</span>
+      <span id="methodPeople" class="row" style="gap:8px"></span>
+    </div>
+    <div class="grid side">
+      <div class="card fade" id="methodList"></div>
+      <div class="card fade">
+        <div class="statrow" style="margin-bottom:14px">
+          <div class="stat"><span class="v" id="mP">—</span><span class="k">hit / throw</span></div>
+          <div class="stat"><span class="v" id="mE">—</span><span class="k">avg throws</span></div>
+          <div class="stat"><span class="v" id="m90">—</span><span class="k">90% by</span></div>
+        </div>
+        <div class="bar" style="height:14px"><i id="mBar" style="width:0;background:linear-gradient(90deg,var(--teal),var(--m))"></i></div>
+        <small class="muted">Hit chance vs. a strong baseline</small>
+        <h3 style="margin-top:20px">Efficacy leaderboard</h3>
+        <table class="data" id="methodBoard">
+          <thead><tr><th>Method</th><th>New avg throws</th><th>Saved</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <small class="muted">Each method is a tunable, illustrative model — see the footer for the mechanism behind every lever.</small>
+      </div>
+    </div>
+  </div>
+</section>
+<svg class="wave" viewBox="0 0 1440 48" preserveAspectRatio="none"><path fill="#eafaff" d="M0,24 C240,4 480,44 720,22 C960,2 1200,42 1440,22 L1440,48 L0,48 Z"/></svg>
+
+<!-- =================================================== STATS ================= -->
+<section id="stats">
+  <div class="wrap">
+    <div class="fade">
+      <span class="eyebrow">The Statistics</span>
+      <h2>So… how many throws will it take?</h2>
+      <p class="lead">If each throw hits with probability <b>p</b>, the number of throws until your first hit follows a <b>geometric distribution</b>. The average is simply <b>1 / p</b>, and the chance you've connected within <b>k</b> throws is <b>1 − (1 − p)<sup>k</sup></b>. Slide <b>p</b> and watch the curve — and your patience — respond.</p>
+    </div>
+    <div class="grid side" style="margin-top:22px">
+      <div class="card fade">
+        <canvas id="geomChart" class="scene" style="aspect-ratio:16/9;background:transparent;box-shadow:none"></canvas>
+        <div class="ctrl" style="margin-top:14px">
+          <label>Hit chance per throw <b><span id="vP">15</span>%</b></label>
+          <input id="sP" type="range" min="1" max="60" step="1" value="15">
+        </div>
+      </div>
+      <div class="card fade">
+        <div class="statrow">
+          <div class="stat"><span class="v" id="gE">6.7</span><span class="k">average throws</span></div>
+          <div class="stat"><span class="v" id="g90">15</span><span class="k">90% certain by</span></div>
+          <div class="stat"><span class="v" id="g99">29</span><span class="k">99% certain by</span></div>
+        </div>
+        <hr class="soft">
+        <p class="muted">The curve has a long tail: even with a decent hit chance, an unlucky streak of misses is completely normal. Doubling <b>p</b> roughly halves the throws you'll need — which is why every accuracy trick in the previous section is worth real effort.</p>
+        <div class="callout"><b>Volley shortcut:</b> with several friends throwing each round, the chance <em>someone</em> connects is <b>1 − (1−p₁)(1−p₂)…</b> — so a group clears the target in a fraction of the rounds any one person would need.</div>
+      </div>
+    </div>
+  </div>
+</section>
+<svg class="wave" viewBox="0 0 1440 48" preserveAspectRatio="none"><path fill="#dff3ff" d="M0,20 C240,40 480,0 720,22 C960,44 1200,2 1440,22 L1440,48 L0,48 Z"/></svg>
+
+<!-- =================================================== FOOTER ================ -->
+<footer style="background:#dff3ff">
+  <div class="wrap">
+    <h3>Under the hood — assumptions &amp; honesty</h3>
+    <p class="muted">This is a <b>grounded-but-playful</b> model, built for intuition rather than ballistics-grade accuracy. Real projectile physics (constant gravity, 9.81 m/s²) and a genuine interception solver drive the simulations; the hit ring is enlarged for playability, air drag and spin are ignored, and the human numbers are reasonable approximations, not measurements of any real person.</p>
+    <ul class="muted src">
+      <li><b>The throwing-speed gap:</b> overarm throwing velocity shows one of the largest sex differences of any motor task — adult women average markedly lower release speed than adult men, while throwing <em>accuracy</em> is similar. Children throw slower and more variably as coordination develops. (See sports-science literature on overarm throwing, e.g. Thomas &amp; French; Lorson et al.)</li>
+      <li><b>Practice:</b> motor learning narrows variability along a power-law curve — modelled here as a reduction in angle and timing wobble.</li>
+      <li><b>Aim for the apex:</b> near the top of its arc the target's vertical speed ≈ 0, widening the timing window — modelled as a larger effective hit window.</li>
+      <li><b>Optimal rock mass &amp; "slow and aim":</b> speed-accuracy trade-offs (Fitts's law) — modelled as small shifts in speed vs. steadiness.</li>
+      <li><b>Throws to hit:</b> geometric distribution, E[N] = 1/p, P(hit by k) = 1 − (1−p)ᵏ; volleys combine as 1 − Π(1 − pᵢ).</li>
+    </ul>
+    <hr class="soft">
+    <p class="src">Built as a single self-contained <code>index.html</code> — no build step, no dependencies. Open it locally or publish via GitHub Pages. Make it yours: every constant lives at the top of the script. 🌊☀️🪨</p>
+  </div>
+</footer>
+
+<script>
+/* ============================================================ CONFIG ===== */
+const G = 9.81;
+const SCENE = {
+  rock1:{ x0:3, y0:1.4, speed:12.5, angleDeg:62 },   // the target lob (left jetty)
+  interceptX:20, interceptY:1.4,                       // your mat (right)
+  hitRadius:0.34,                                      // effective hit ring (m)
+  worldMinX:-1.5, worldMaxX:24, worldMaxY:9.2,         // camera
+};
+const A1 = SCENE.rock1.angleDeg*Math.PI/180;
+const VX1 = SCENE.rock1.speed*Math.cos(A1);
+const VY1 = SCENE.rock1.speed*Math.sin(A1);
+const ROCK1_FLIGHT = (VY1 + Math.sqrt(VY1*VY1 + 2*G*SCENE.rock1.y0))/G;
+const APEX_T = VY1/G;
+
+const THROWERS = [
+  {id:'marcus',name:'Marcus',tag:'20 yr ♂',color:'#2e6fdb',muSpeed:18.0,sdSpeed:1.2,sdAngleDeg:3.2,sdTimingMs:35},
+  {id:'dev',   name:'Dev',   tag:'20 yr ♂',color:'#26b0a2',muSpeed:16.5,sdSpeed:1.5,sdAngleDeg:4.0,sdTimingMs:42},
+  {id:'theo',  name:'Theo',  tag:'20 yr ♂',color:'#7a5cf0',muSpeed:19.5,sdSpeed:1.0,sdAngleDeg:2.8,sdTimingMs:30},
+  {id:'sam',   name:'Sam',   tag:'10 yr ♂',color:'#ff9f43',muSpeed:11.5,sdSpeed:1.7,sdAngleDeg:7.0,sdTimingMs:75},
+  {id:'nadia', name:'Nadia', tag:'20 yr ♀',color:'#ff5d8f',muSpeed:13.0,sdSpeed:1.4,sdAngleDeg:3.8,sdTimingMs:42},
+];
+const METHODS = [
+  {id:'practice',name:'Deliberate practice',desc:'Weeks of reps narrow your angle & timing wobble (motor learning).',
+    mods:{sdAngleMul:0.55,sdTimingMul:0.70}},
+  {id:'apex',name:'Aim for the apex',desc:'Target the hover-point at the top of the arc — a wider timing window.',
+    mods:{sdTimingMul:0.50,hitRadiusMul:1.25}},
+  {id:'mass',name:'Optimal rock mass',desc:'A well-chosen, denser rock flies a touch faster and steadier.',
+    mods:{muMul:1.06,sdSpeedMul:0.90}},
+  {id:'slow',name:'Slow down & aim',desc:'Trade a little power for a calmer, straighter release (Fitts’s law).',
+    mods:{sdAngleMul:0.62,muMul:0.96,sdTimingMul:1.20}},
+  {id:'spotter',name:'Spotter feedback',desc:'A friend calls your misses so you correct between throws.',
+    mods:{sdAngleMul:0.72,sdTimingMul:0.80}},
+];
+
+/* ============================================================ PHYSICS ===== */
+function rock1Pos(t){ return { x:SCENE.rock1.x0+VX1*t, y:SCENE.rock1.y0+VY1*t-0.5*G*t*t }; }
+
+function requiredLaunch(T,tau){
+  const dx=T.x-SCENE.interceptX, dy=T.y-SCENE.interceptY;
+  const vx=dx/tau, vy=(dy+0.5*G*tau*tau)/tau;
+  return { speed:Math.hypot(vx,vy), angle:Math.atan2(vy,vx) };
+}
+// best interception plan for a given comfortable max speed
+function solvePlan(meanSpeed){
+  let best=null; const lo=0.30, hi=APEX_T+0.30;
+  for(let i=0;i<=50;i++){
+    const t=lo+(hi-lo)*(i/50), T=rock1Pos(t);
+    for(let j=1;j<=40;j++){
+      const tau=t*(j/40); if(tau<0.08) continue;
+      const r=requiredLaunch(T,tau), releaseT=t-tau; if(releaseT<-1e-6) continue;
+      const reachable=r.speed<=meanSpeed;
+      const score=(reachable?1000:0)-Math.abs(t-APEX_T)*8-Math.max(0,r.speed-meanSpeed)*5;
+      if(!best||score>best.score)
+        best={angle:r.angle,releaseT:Math.max(0,releaseT),t,tau,reqSpeed:r.speed,
+              cmdSpeed:Math.min(meanSpeed,r.speed),target:T,reachable,score};
+    }
+  }
+  return best;
+}
+let _z=null;
+function gauss(){ if(_z!==null){const z=_z;_z=null;return z;}
+  let u=0,v=0; while(u===0)u=Math.random(); while(v===0)v=Math.random();
+  const r=Math.sqrt(-2*Math.log(u)); _z=r*Math.sin(2*Math.PI*v); return r*Math.cos(2*Math.PI*v); }
+
+// simulate one Rock-2 throw; returns {hit, closest, path:[{x,y,t}], splash}
+function simThrow(speed,angle,release,hitR){
+  const dt=0.008; let closest=Infinity, hit=false; const path=[]; let end=null;
+  for(let tau=0; tau<6; tau+=dt){
+    const t=release+tau; if(t>ROCK1_FLIGHT+0.4) break;
+    const x=SCENE.interceptX+speed*Math.cos(angle)*tau;
+    const y=SCENE.interceptY+speed*Math.sin(angle)*tau-0.5*G*tau*tau;
+    path.push({x,y,t});
+    if(y<0){ end={x,y:0,reason:'water'}; break; }
+    const r1=rock1Pos(t);
+    if(r1.y>=0){ const d=Math.hypot(x-r1.x,y-r1.y); if(d<closest)closest=d;
+      if(d<hitR){ hit=true; end={x,y,reason:'hit'}; break; } }
+  }
+  return {hit,closest,path,end};
+}
+// fast hit test for Monte-Carlo (no path storage)
+function hitsFast(plan,speed,angle,release,hitR){
+  const dt=0.01;
+  for(let tau=0; tau<5; tau+=dt){
+    const t=release+tau; if(t>ROCK1_FLIGHT) break;
+    const x=SCENE.interceptX+speed*Math.cos(angle)*tau;
+    const y=SCENE.interceptY+speed*Math.sin(angle)*tau-0.5*G*tau*tau;
+    if(y<0) break; const r1=rock1Pos(t); if(r1.y<0) break;
+    if(Math.hypot(x-r1.x,y-r1.y)<hitR) return true;
+  }
+  return false;
+}
+function hitProb(th,mods,N){
+  mods=mods||{};
+  const mu=th.muSpeed*(mods.muMul||1), sS=th.sdSpeed*(mods.sdSpeedMul||1);
+  const sA=th.sdAngleDeg*(mods.sdAngleMul||1)*Math.PI/180;
+  const sT=th.sdTimingMs*(mods.sdTimingMul||1)/1000;
+  const hitR=SCENE.hitRadius*(mods.hitRadiusMul||1);
+  const plan=solvePlan(mu); let hits=0;
+  for(let i=0;i<N;i++){
+    const sp=Math.max(2,plan.cmdSpeed+gauss()*sS);
+    const an=plan.angle+gauss()*sA;
+    const rl=Math.max(0,plan.releaseT+gauss()*sT);
+    if(hitsFast(plan,sp,an,rl,hitR)) hits++;
+  }
+  return Math.max(hits/N, 0.0005);
+}
+const Estimate=p=>1/p;
+const throwsFor=(p,c)=> p>=1?1:Math.ceil(Math.log(1-c)/Math.log(1-p));
+
+/* ============================================================ SCENERY ===== */
+function makeView(cv){
+  const c=cv.getContext('2d');
+  function resize(){ const r=cv.getBoundingClientRect(); const dpr=Math.min(devicePixelRatio||1,2);
+    cv.width=Math.max(2,r.width*dpr); cv.height=Math.max(2,r.height*dpr); }
+  resize();
+  return {cv,c,resize,
+    W:()=>cv.width, H:()=>cv.height,
+    sx:x=>(x-SCENE.worldMinX)/(SCENE.worldMaxX-SCENE.worldMinX)*cv.width,
+    sy:y=>{ const groundFrac=0.80; const top=0.06*cv.height;
+            const gy=groundFrac*cv.height; return gy-(y/SCENE.worldMaxY)*(gy-top); },
+    sr:m=>m/(SCENE.worldMaxX-SCENE.worldMinX)*cv.width,
+    groundY:()=>0.80*cv.height };
+}
+const reduceMotion=window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+function drawBackdrop(v,time,opts){
+  const {c}=v, W=v.W(), H=v.H(), gy=v.groundY();
+  // sky
+  let sky=c.createLinearGradient(0,0,0,gy);
+  sky.addColorStop(0,'#4fb3ff'); sky.addColorStop(.55,'#9ed9f6'); sky.addColorStop(1,'#e2f6ff');
+  c.fillStyle=sky; c.fillRect(0,0,W,H);
+  // sun
+  const sunx=W*0.80, suny=H*0.20, sunR=Math.min(W,H)*0.07;
+  const halo=c.createRadialGradient(sunx,suny,sunR*0.3,sunx,suny,sunR*4.5);
+  halo.addColorStop(0,'rgba(255,246,207,.95)'); halo.addColorStop(.3,'rgba(255,233,150,.5)');
+  halo.addColorStop(1,'rgba(255,233,150,0)');
+  c.fillStyle=halo; c.fillRect(0,0,W,H);
+  c.beginPath(); c.arc(sunx,suny,sunR,0,7); c.fillStyle='#fff7d6'; c.fill();
+  // clouds
+  c.save();
+  for(let i=0;i<4;i++){
+    const speed=reduceMotion?0:time*0.004*(0.5+i*0.18);
+    let cx=((i*420+speed*40)%(W+360))-180; const cy=H*(0.10+i*0.05); const s=Math.min(W,H)*(0.05+i*0.012);
+    c.fillStyle='rgba(255,255,255,'+(0.85-i*0.12)+')';
+    for(const[dx,dy,r] of [[0,0,1.3],[s*0.9,0.18*s,1],[-s*0.9,0.2*s,0.95],[s*0.2,-0.3*s,0.85]]){
+      c.beginPath(); c.arc(cx+dx,cy+dy,s*r,0,7); c.fill();
+    }
+  }
+  c.restore();
+  // distant tree line
+  c.fillStyle='#bfe3a6'; c.beginPath(); c.moveTo(0,gy);
+  for(let x=0;x<=W;x+=40){ c.lineTo(x, gy-18-14*Math.sin(x*0.01)-8*Math.cos(x*0.027)); }
+  c.lineTo(W,gy); c.closePath(); c.fill();
+  c.fillStyle='#9fd187'; c.beginPath(); c.moveTo(0,gy);
+  for(let x=0;x<=W;x+=30){ c.lineTo(x, gy-8-6*Math.sin(x*0.02+2)); } c.lineTo(W,gy); c.closePath(); c.fill();
+  // water
+  const water=c.createLinearGradient(0,gy,0,H);
+  water.addColorStop(0,'#56c2e0'); water.addColorStop(.5,'#2e9fc4'); water.addColorStop(1,'#155f82');
+  c.fillStyle=water; c.fillRect(0,gy,W,H-gy);
+  // sun glitter on water
+  c.save(); c.globalCompositeOperation='lighter';
+  for(let i=0;i<26;i++){
+    const t=reduceMotion?0:time*0.002;
+    const gx=sunx+Math.sin(i*1.7+t)*W*0.10*(0.4+i*0.02);
+    const yy=gy+ (i/26)*(H-gy);
+    const w=v.sr(0.5)*(1- i/30)+2;
+    c.fillStyle='rgba(255,250,210,'+(0.16*(1-i/26))+')';
+    c.fillRect(gx-w/2,yy, w, 2.2);
+  }
+  c.restore();
+  // surface ripple lines
+  c.strokeStyle='rgba(255,255,255,.22)'; c.lineWidth=1.4;
+  for(let r=0;r<5;r++){ c.beginPath(); const yy=gy+ (r+1)/6*(H-gy)*0.5;
+    for(let x=0;x<=W;x+=14){ const off=Math.sin(x*0.03+ (reduceMotion?0:time*0.003)+r)*2; (x===0?c.moveTo:c.lineTo).call(c,x,yy+off);} c.stroke(); }
+  // banks (left jetty + right mat)
+  drawBank(v, true); drawBank(v, false);
+  if(opts&&opts.swimmers!==false) drawSwimmers(v,time);
+  if(opts&&opts.life!==false){ drawLilies(v); drawDragonflies(v,time); }
+}
+function drawBank(v,left){
+  const {c}=v, gy=v.groundY();
+  const x0 = left? v.sx(SCENE.worldMinX) : v.sx(21.4);
+  const x1 = left? v.sx(2.0) : v.sx(SCENE.worldMaxX);
+  // grass slab
+  c.fillStyle='#74bf63'; c.beginPath();
+  c.moveTo(x0,gy-2); c.lineTo(x1,gy-2); c.lineTo(x1,gy+v.sr(0.6)); c.lineTo(x0,gy+v.sr(0.6)); c.closePath(); c.fill();
+  c.fillStyle='#5aa84f'; c.fillRect(Math.min(x0,x1),gy-2,Math.abs(x1-x0),3);
+  // sandy mat
+  const mx = left? v.sx(2.2):v.sx(SCENE.interceptX);
+  c.fillStyle='#ecd9a3'; c.fillRect(mx-v.sr(1),gy-v.sr(0.18),v.sr(2),v.sr(0.5));
+  c.fillStyle='rgba(0,0,0,.06)'; c.fillRect(mx-v.sr(1),gy+v.sr(0.3),v.sr(2),v.sr(0.05));
+  // a little thrower figure
+  drawFigure(v, left?SCENE.rock1.x0:SCENE.interceptX, left?'#16607f':'#b5452f');
+}
+function drawFigure(v,xw,col){
+  const {c}=v, gy=v.groundY(); const x=v.sx(xw); const h=v.sr(1.7); const head=v.sr(0.26);
+  c.strokeStyle=col; c.lineWidth=Math.max(3,v.sr(0.14)); c.lineCap='round';
+  const baseY=gy-v.sr(0.05);
+  c.beginPath(); c.moveTo(x,baseY); c.lineTo(x,baseY-h*0.55); // body
+  c.moveTo(x,baseY-h*0.5); c.lineTo(x-h*0.16,baseY); c.moveTo(x,baseY-h*0.5); c.lineTo(x+h*0.16,baseY); // legs
+  c.moveTo(x,baseY-h*0.42); c.lineTo(x+ (xw<12?1:-1)*h*0.22, baseY-h*0.62); // raised arm
+  c.stroke();
+  c.beginPath(); c.arc(x,baseY-h*0.55-head,head,0,7); c.fillStyle='#ffd9a8'; c.fill();
+}
+function drawSwimmers(v,time){
+  const {c}=v;
+  const swimmers=[[7,'#ffce5a'],[11.5,'#ff8f6b'],[15.5,'#7ad4ff'],[18.2,'#ffd1e8']];
+  for(const [xw,col] of swimmers){
+    const bob=reduceMotion?0:Math.sin(time*0.004+xw)*v.sr(0.06);
+    const x=v.sx(xw), y=v.groundY()+v.sr(0.55)+bob;
+    c.beginPath(); c.ellipse(x,y+v.sr(0.1),v.sr(0.55),v.sr(0.14),0,0,7); c.fillStyle='rgba(255,255,255,.25)'; c.fill(); // wake
+    c.beginPath(); c.arc(x,y,v.sr(0.18),0,7); c.fillStyle=col; c.fill();
+    c.beginPath(); c.arc(x,y,v.sr(0.18),0,7); c.strokeStyle='rgba(0,0,0,.15)'; c.stroke();
+  }
+}
+function drawLilies(v){
+  const {c}=v;
+  for(const [xw,fr] of [[5.5,0.35],[9,0.7],[13,0.5],[17,0.8]]){
+    const x=v.sx(xw), y=v.groundY()+v.sr(0.4)+fr*v.sr(2.0);
+    c.fillStyle='#3f9d5e'; c.beginPath(); c.ellipse(x,y,v.sr(0.5),v.sr(0.18),0,0.5,7); c.fill();
+    c.fillStyle='#ff8fb0'; c.beginPath(); c.arc(x+v.sr(0.2),y-v.sr(0.05),v.sr(0.09),0,7); c.fill();
+  }
+}
+let dflies=[...Array(3)].map((_,i)=>({x:6+i*5,y:5+i,ph:i*2}));
+function drawDragonflies(v,time){
+  const {c}=v;
+  dflies.forEach((d,i)=>{
+    const t=reduceMotion?d.ph:time*0.001+d.ph;
+    const xw=d.x+Math.sin(t*1.3)*1.6, yw=d.y+Math.cos(t*1.7)*0.7;
+    const x=v.sx(xw), y=v.sy(yw);
+    c.save(); c.translate(x,y);
+    c.strokeStyle='rgba(60,90,120,.7)'; c.lineWidth=2; c.beginPath(); c.moveTo(-6,0); c.lineTo(6,0); c.stroke();
+    const wf=reduceMotion?0.5:0.5+0.5*Math.sin(time*0.05+i);
+    c.fillStyle='rgba(180,230,255,.6)';
+    c.beginPath(); c.ellipse(-2,-3*wf,5,2,0.5,0,7); c.fill();
+    c.beginPath(); c.ellipse(2,-3*wf,5,2,-0.5,0,7); c.fill();
+    c.restore();
+  });
+}
+// expanding ripple rings store
+let ripples=[];
+function addRipple(xw,yw){ ripples.push({x:xw,y:yw,r:0,a:1}); }
+function drawRipples(v,dt){
+  const {c}=v;
+  ripples.forEach(rp=>{ rp.r+=dt*2.2; rp.a-=dt*0.8; });
+  ripples=ripples.filter(rp=>rp.a>0);
+  ripples.forEach(rp=>{ c.strokeStyle='rgba(255,255,255,'+rp.a*0.7+')'; c.lineWidth=2;
+    c.beginPath(); c.ellipse(v.sx(rp.x),v.groundY()+v.sr(0.05),v.sr(rp.r),v.sr(rp.r)*0.32,0,0,7); c.stroke(); });
+}
+let splashes=[];
+function addSplash(xw){ for(let i=0;i<14;i++){ const a=Math.PI+ (Math.random()-0.5)*2.2;
+  splashes.push({x:xw,y:0.1,vx:Math.cos(a)*(2+Math.random()*3),vy:Math.abs(Math.sin(a))*(3+Math.random()*4),life:1}); } addRipple(xw,0); }
+let bursts=[];
+function addBurst(xw,yw){ for(let i=0;i<20;i++){ const a=Math.random()*7,s=2+Math.random()*5;
+  bursts.push({x:xw,y:yw,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1,c:Math.random()<.5?'#ffd24b':'#ff7a59'}); } }
+function drawParticles(v,dt){
+  const {c}=v;
+  splashes.forEach(p=>{ p.vy-=G*dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.life-=dt*0.8; });
+  splashes=splashes.filter(p=>p.life>0&&p.y>-0.2);
+  splashes.forEach(p=>{ c.fillStyle='rgba(220,248,255,'+Math.max(0,p.life)+')';
+    c.beginPath(); c.arc(v.sx(p.x),v.sy(Math.max(0,p.y)),Math.max(1,v.sr(0.07)),0,7); c.fill(); });
+  bursts.forEach(p=>{ p.vy-=G*dt*0.6; p.x+=p.vx*dt; p.y+=p.vy*dt; p.life-=dt*1.3; });
+  bursts=bursts.filter(p=>p.life>0);
+  bursts.forEach(p=>{ c.globalAlpha=Math.max(0,p.life); c.fillStyle=p.c;
+    c.beginPath(); c.arc(v.sx(p.x),v.sy(Math.max(0,p.y)),Math.max(1.5,v.sr(0.09)),0,7); c.fill(); c.globalAlpha=1; });
+}
+function drawRock(v,x,y,r,col){
+  const {c}=v; c.save(); c.translate(v.sx(x),v.sy(y));
+  c.fillStyle=col||'#6b6f76'; c.beginPath();
+  const R=Math.max(4,v.sr(r));
+  c.moveTo(R,0); for(let i=1;i<7;i++){ const a=i/7*7; c.lineTo(Math.cos(a)*R*(0.8+0.2*Math.sin(i*3)),Math.sin(a)*R*(0.8+0.2*Math.cos(i*2))); }
+  c.closePath(); c.fill();
+  c.fillStyle='rgba(255,255,255,.35)'; c.beginPath(); c.arc(-R*0.3,-R*0.3,R*0.3,0,7); c.fill();
+  c.restore();
+}
+function drawTrail(v,path,col){
+  const {c}=v; if(path.length<2)return; c.strokeStyle=col; c.lineWidth=2.4; c.setLineDash([6,7]);
+  c.beginPath(); path.forEach((p,i)=>{ if(p.y<-0.1)return; (i===0?c.moveTo:c.lineTo).call(c,v.sx(p.x),v.sy(Math.max(0,p.y))); });
+  c.stroke(); c.setLineDash([]);
+}
+
+/* ============================================================ HERO LOOP ===== */
+(function hero(){
+  const cv=document.getElementById('heroCanvas'); const v=makeView(cv);
+  addEventListener('resize',v.resize);
+  let demo=null, t0=performance.now(), last=performance.now();
+  function newDemo(){
+    const th=THROWERS[Math.floor(Math.random()*3)];
+    const plan=solvePlan(th.muSpeed);
+    const sp=plan.cmdSpeed+gauss()*th.sdSpeed*0.6;
+    const an=plan.angle+gauss()*th.sdAngleDeg*Math.PI/180*0.7;
+    const rl=Math.max(0,plan.releaseT+gauss()*th.sdTimingMs/1000*0.7);
+    demo={res:simThrow(sp,an,rl,SCENE.hitRadius*1.15),rl,clock:0,done:false,splashed:false};
+  }
+  newDemo();
+  function frame(now){
+    const dt=Math.min(0.05,(now-last)/1000); last=now; const time=now-t0;
+    drawBackdrop(v,time,{});
+    drawRipples(v,dt);
+    // advance clock
+    if(!reduceMotion) demo.clock+=dt*0.7; else demo.clock+=0.016;
+    const t=demo.clock;
+    // rock1
+    const r1=rock1Pos(t);
+    if(r1.y>=0){ drawTrail(v, sampleR1(t), 'rgba(255,255,255,.5)'); drawRock(v,r1.x,r1.y,0.16,'#5b5f66'); }
+    else if(!demo.r1Splashed){ demo.r1Splashed=true; addSplash(rock1Pos(ROCK1_FLIGHT).x); }
+    // rock2
+    if(t>=demo.rl){
+      const seg=demo.res.path.filter(p=>p.t<=t);
+      drawTrail(v, seg, 'rgba(255,210,90,.85)');
+      const p=seg[seg.length-1];
+      if(p){ if(demo.res.end&&demo.res.end.reason==='hit'&&t>=demo.res.end.t){
+          if(!demo.burst){ demo.burst=true; addBurst(demo.res.end.x,demo.res.end.y);} }
+        else if(p.y>0.05) drawRock(v,p.x,p.y,0.13,'#caa24a');
+        else if(!demo.splashed){ demo.splashed=true; addSplash(p.x); } }
+    }
+    drawParticles(v,dt);
+    // restart
+    if(t>ROCK1_FLIGHT+1.4){ newDemo(); }
+    requestAnimationFrame(frame);
+  }
+  function sampleR1(tNow){ const a=[]; for(let t=0;t<=Math.min(tNow,ROCK1_FLIGHT);t+=0.05) a.push(rock1Pos(t)); return a; }
+  requestAnimationFrame(frame);
+})();
+
+/* ============================================================ THROW LAB ===== */
+(function lab(){
+  const cv=document.getElementById('labCanvas'); const v=makeView(cv);
+  addEventListener('resize',()=>{v.resize();renderStatic();});
+  const sSpeed=document.getElementById('sSpeed'), sAngle=document.getElementById('sAngle'), sDelay=document.getElementById('sDelay');
+  const vSpeed=document.getElementById('vSpeed'), vAngle=document.getElementById('vAngle'), vDelay=document.getElementById('vDelay');
+  const badge=document.getElementById('labBadge'), verdict=document.getElementById('labVerdict');
+  const elClosest=document.getElementById('labClosest'), elCount=document.getElementById('labCount'), elHits=document.getElementById('labHits');
+  let count=0,hits=0, anim=null, time0=performance.now();
+  function params(){ return { sp:+sSpeed.value, an:(+sAngle.value)*Math.PI/180, rl:+sDelay.value }; }
+  function syncLabels(){ vSpeed.textContent=(+sSpeed.value).toFixed(1); vAngle.textContent=sAngle.value; vDelay.textContent=(+sDelay.value).toFixed(2); }
+  [sSpeed,sAngle,sDelay].forEach(s=>s.addEventListener('input',()=>{syncLabels(); if(!anim) renderStatic();}));
+  syncLabels();
+
+  function previewSim(){ const {sp,an,rl}=params(); return simThrow(sp,an,rl,SCENE.hitRadius); }
+  function renderStatic(){
+    const time=performance.now()-time0;
+    drawBackdrop(v,time,{}); drawRipples(v,0.016); drawParticles(v,0.016);
+    // full target arc faint
+    drawTrail(v, fullR1(), 'rgba(255,255,255,.35)');
+    // preview of your throw
+    const sim=previewSim();
+    drawTrail(v, sim.path, 'rgba(255,210,90,.55)');
+    // hit ring at apex
+    const apex=rock1Pos(APEX_T);
+    v.c.strokeStyle='rgba(255,255,255,.5)'; v.c.setLineDash([4,5]);
+    v.c.beginPath(); v.c.arc(v.sx(apex.x),v.sy(apex.y),v.sr(SCENE.hitRadius),0,7); v.c.stroke(); v.c.setLineDash([]);
+    elClosest.textContent=isFinite(sim.closest)? sim.closest.toFixed(2)+' m':'—';
+  }
+  let ambient=null;
+  function renderStaticAmbient(){
+    if(anim){ ambient=null; return; }          // throw animation owns the canvas
+    renderStatic();
+    ambient=requestAnimationFrame(renderStaticAmbient);   // exactly one self-scheduled loop
+  }
+  function startAmbient(){ if(ambient) cancelAnimationFrame(ambient); ambient=null; renderStaticAmbient(); }
+  function fullR1(){ const a=[]; for(let t=0;t<=ROCK1_FLIGHT;t+=0.04)a.push(rock1Pos(t)); return a; }
+
+  function throwIt(){
+    if(anim){cancelAnimationFrame(anim);} if(ambient){cancelAnimationFrame(ambient);ambient=null;}
+    const {sp,an,rl}=params(); const sim=simThrow(sp,an,rl,SCENE.hitRadius);
+    count++; if(sim.hit)hits++; elCount.textContent=count; elHits.textContent=hits;
+    elClosest.textContent=sim.closest.toFixed(2)+' m';
+    verdict.className='verdict'; badge.textContent='Rock ① away…';
+    let clock=0, last=performance.now(), r1Spl=false, r2Spl=false, burst=false;
+    function step(now){ const dt=Math.min(0.05,(now-last)/1000); last=now; const time=now-time0;
+      clock+= reduceMotion?0.02:dt*0.6;
+      drawBackdrop(v,time,{}); drawRipples(v,dt);
+      drawTrail(v, fullR1(), 'rgba(255,255,255,.28)');
+      const t=clock;
+      const r1=rock1Pos(t);
+      if(r1.y>=0) drawRock(v,r1.x,r1.y,0.16,'#5b5f66');
+      else if(!r1Spl){ r1Spl=true; if(!sim.hit) addSplash(rock1Pos(ROCK1_FLIGHT).x); }
+      if(t>=rl){ const seg=sim.path.filter(p=>p.t<=t); drawTrail(v,seg,'rgba(255,210,90,.9)');
+        const p=seg[seg.length-1];
+        if(sim.end&&sim.end.reason==='hit'&&t>=sim.end.t){ if(!burst){burst=true;addBurst(sim.end.x,sim.end.y); badge.textContent='Contact!';
+            verdict.textContent='HIT! 🎯'; verdict.className='verdict show hit';} }
+        else if(p&&p.y>0.05) drawRock(v,p.x,p.y,0.13,'#caa24a');
+        else if(p&&!r2Spl){ r2Spl=true; addSplash(p.x); }
+      }
+      drawParticles(v,dt);
+      if(t>ROCK1_FLIGHT+0.8){
+        if(!sim.hit){ verdict.textContent='Missed by '+sim.closest.toFixed(2)+' m'; verdict.className='verdict show miss'; badge.textContent='Both in the river 🌊'; }
+        anim=null; startAmbient(); return;
+      }
+      anim=requestAnimationFrame(step);
+    }
+    anim=requestAnimationFrame(step);
+  }
+  document.getElementById('labThrow').addEventListener('click',throwIt);
+  document.getElementById('labSolve').addEventListener('click',()=>{
+    const plan=solvePlan(+sSpeed.value);
+    sAngle.value=Math.round(plan.angle*180/Math.PI);
+    sDelay.value=plan.releaseT.toFixed(2);
+    sSpeed.value=plan.cmdSpeed.toFixed(1);
+    syncLabels(); badge.textContent='Solution loaded — now throw'; renderStatic();
+  });
+  startAmbient();
+})();
+
+/* ============================================================ ANATOMY ===== */
+(function anatomy(){
+  const cv=document.getElementById('anatomyCanvas'); const v=makeView(cv);
+  const aSpeed=document.getElementById('aSpeed'),aAngle=document.getElementById('aAngle'),aTime=document.getElementById('aTime');
+  const vAs=document.getElementById('vAs'),vAa=document.getElementById('vAa'),vAt=document.getElementById('vAt');
+  const anHit=document.getElementById('anHit'),anSpread=document.getElementById('anSpread');
+  const base=solvePlan(17);
+  // crossing point where rock2 nominally meets rock1 = base.target
+  function render(){
+    vAs.textContent=(+aSpeed.value).toFixed(1); vAa.textContent=(+aAngle.value).toFixed(1); vAt.textContent=aTime.value;
+    const sS=+aSpeed.value, sA=+aAngle.value*Math.PI/180, sT=+aTime.value/1000;
+    const {c}=v,W=v.W(),H=v.H();
+    // local zoomed view around target
+    const T=base.target; const scaleM= Math.min(W,H)/ (3.2); // px per meter zoom
+    const cx=W*0.5, cy=H*0.5;
+    c.clearRect(0,0,W,H);
+    let g=c.createRadialGradient(cx,cy,10,cx,cy,Math.max(W,H)*0.6);
+    g.addColorStop(0,'#bfe8ff'); g.addColorStop(1,'#7fc2e0'); c.fillStyle=g; c.fillRect(0,0,W,H);
+    // hit ring
+    c.beginPath(); c.arc(cx,cy,SCENE.hitRadius*scaleM,0,7); c.fillStyle='rgba(31,191,107,.18)';
+    c.fill(); c.strokeStyle='rgba(31,191,107,.8)'; c.lineWidth=2; c.stroke();
+    c.fillStyle='#1fbf6b'; c.beginPath(); c.arc(cx,cy,5,0,7); c.fill();
+    // sample throws and find crossing point near T's time
+    const N=600; let hit=0, sx=0,sy=0,sxx=0,syy=0;
+    const pts=[];
+    for(let i=0;i<N;i++){
+      const sp=Math.max(2,base.cmdSpeed+gauss()*sS), an=base.angle+gauss()*sA, rl=Math.max(0,base.releaseT+gauss()*sT);
+      // position of rock2 at the nominal meeting time
+      const tau=base.t-rl; if(tau<=0){continue;}
+      const x=SCENE.interceptX+sp*Math.cos(an)*tau;
+      const y=SCENE.interceptY+sp*Math.sin(an)*tau-0.5*G*tau*tau;
+      const dx=x-T.x, dy=y-T.y;
+      if(Math.hypot(dx,dy)<SCENE.hitRadius) hit++;
+      sx+=dx;sy+=dy;sxx+=dx*dx;syy+=dy*dy;
+      pts.push([cx+dx*scaleM, cy-dy*scaleM, Math.hypot(dx,dy)<SCENE.hitRadius]);
+    }
+    pts.forEach(([px,py,h])=>{ c.fillStyle=h?'rgba(31,160,90,.8)':'rgba(255,90,70,.5)';
+      c.beginPath(); c.arc(px,py,h?3.5:2.6,0,7); c.fill(); });
+    const n=pts.length; const varx=sxx/n-(sx/n)**2, vary=syy/n-(sy/n)**2;
+    const spread=Math.sqrt(Math.max(0,varx)+Math.max(0,vary));
+    anHit.textContent=(hit/n*100).toFixed(0)+'%'; anSpread.textContent=spread.toFixed(2)+' m';
+  }
+  [aSpeed,aAngle,aTime].forEach(s=>s.addEventListener('input',render));
+  addEventListener('resize',()=>{v.resize();render();});
+  render();
+})();
+
+/* ============================================================ HELPERS UI ===== */
+function chip(th){ return '<span class="chip"><span class="dot" style="background:'+th.color+'"></span>'+th.name+' <small class="muted">'+th.tag+'</small></span>'; }
+function fillPeople(el,list){ el.innerHTML=list.map(chip).join(''); }
+fillPeople(document.getElementById('threePeople'),THROWERS.slice(0,3));
+fillPeople(document.getElementById('fivePeople'),THROWERS);
+
+/* simulate "throws to first hit" samples for a thrower */
+function sampleThrowsToHit(p,reps){ const out=[]; for(let i=0;i<reps;i++){ let n=1; while(Math.random()>p){n++; if(n>200)break;} out.push(n);} return out; }
+
+/* histogram chart of throws-to-hit for several throwers */
+function drawThrowHist(cv, datasets){
+  const c=cv.getContext('2d'); const dpr=Math.min(devicePixelRatio||1,2);
+  const r=cv.getBoundingClientRect(); cv.width=r.width*dpr; cv.height=r.height*dpr;
+  const W=cv.width,H=cv.height,padL=40*dpr,padB=34*dpr,padT=14*dpr,padR=12*dpr;
+  c.clearRect(0,0,W,H);
+  const maxBin=20; const counts=datasets.map(d=>{ const b=new Array(maxBin).fill(0);
+    d.samples.forEach(n=>{ b[Math.min(n,maxBin)-1]++; }); return b.map(x=>x/d.samples.length); });
+  const maxY=Math.max(0.05,...counts.flat());
+  const plotW=W-padL-padR, plotH=H-padT-padB, bw=plotW/maxBin;
+  // axes
+  c.strokeStyle='rgba(0,0,0,.18)'; c.lineWidth=1*dpr; c.beginPath();
+  c.moveTo(padL,padT); c.lineTo(padL,padT+plotH); c.lineTo(padL+plotW,padT+plotH); c.stroke();
+  c.fillStyle='rgba(0,0,0,.5)'; c.font=(11*dpr)+'px sans-serif'; c.textAlign='center';
+  for(let k=0;k<maxBin;k+=4){ c.fillText((k+1),padL+bw*(k+0.5),padT+plotH+22*dpr); }
+  c.fillText('throws until first hit '+(maxBin)+'+',padL+plotW/2,H-6*dpr);
+  // bars grouped
+  datasets.forEach((d,di)=>{
+    const sub=bw/datasets.length;
+    counts[di].forEach((val,k)=>{ const x=padL+bw*k+sub*di; const h=val/maxY*plotH;
+      c.fillStyle=d.color; c.globalAlpha=.85; c.fillRect(x+1,padT+plotH-h,sub-1,h); c.globalAlpha=1; });
+    // mean line
+    const mean=d.samples.reduce((a,b)=>a+b,0)/d.samples.length;
+    const mx=padL+bw*(Math.min(mean,maxBin)-0.5);
+    c.strokeStyle=d.color; c.setLineDash([4*dpr,4*dpr]); c.lineWidth=2*dpr;
+    c.beginPath(); c.moveTo(mx,padT); c.lineTo(mx,padT+plotH); c.stroke(); c.setLineDash([]);
+  });
+}
+
+/* simple horizontal bar chart for expected throws */
+function drawBarsExpected(cv, rows){
+  const c=cv.getContext('2d'); const dpr=Math.min(devicePixelRatio||1,2);
+  const r=cv.getBoundingClientRect(); cv.width=r.width*dpr; cv.height=r.height*dpr;
+  const W=cv.width,H=cv.height; c.clearRect(0,0,W,H);
+  const padL=86*dpr,padR=46*dpr,padT=10*dpr,padB=10*dpr;
+  const max=Math.max(...rows.map(r=>r.e))*1.05;
+  const bh=(H-padT-padB)/rows.length;
+  rows.forEach((row,i)=>{
+    const y=padT+bh*i+bh*0.18, h=bh*0.64;
+    c.fillStyle='rgba(0,0,0,.06)'; c.fillRect(padL,y,W-padL-padR,h);
+    const w=(row.e/max)*(W-padL-padR);
+    const g=c.createLinearGradient(padL,0,padL+w,0); g.addColorStop(0,row.color); g.addColorStop(1,row.color+'aa');
+    c.fillStyle=row.color; c.fillRect(padL,y,w,h);
+    c.fillStyle='#0c2230'; c.font='700 '+(12*dpr)+'px sans-serif'; c.textAlign='right';
+    c.fillText(row.name,padL-8*dpr,y+h*0.7);
+    c.textAlign='left'; c.fillStyle='#0c2230';
+    c.fillText(row.e.toFixed(1)+' throws',padL+w+8*dpr,y+h*0.7);
+  });
+}
+
+/* ============================================================ THREE ===== */
+(function three(){
+  const cv=document.getElementById('threeChart');
+  const tbody=document.querySelector('#threeTable tbody');
+  const legend=document.getElementById('threeLegend');
+  const note=document.getElementById('threeNote');
+  const people=THROWERS.slice(0,3);
+  legend.innerHTML=people.map(p=>'<span><i style="background:'+p.color+'"></i>'+p.name+'</span>').join('')+'<span><i style="background:#999"></i>dashed = average</span>';
+  function run(){
+    const prog=document.getElementById('threeProg'); prog.style.display='block';
+    const datasets=[]; const rows=[];
+    let i=0;
+    function stepOne(){
+      const th=people[i]; const p=hitProb(th,{},2000);
+      datasets.push({color:th.color,samples:sampleThrowsToHit(p,1500)});
+      rows.push({th,p}); prog.querySelector('i').style.width=((i+1)/people.length*100)+'%';
+      i++;
+      if(i<people.length){ setTimeout(stepOne,16); }
+      else{ drawThrowHist(cv,datasets);
+        tbody.innerHTML=rows.map(r=>{ const e=Estimate(r.p), k=throwsFor(r.p,0.9);
+          return '<tr><td><b style="color:'+r.th.color+'">'+r.th.name+'</b></td><td>'+(r.p*100).toFixed(1)+'%</td><td>'+e.toFixed(1)+'</td><td>'+k+'</td></tr>';}).join('');
+        const best=rows.reduce((a,b)=>a.p>b.p?a:b), worst=rows.reduce((a,b)=>a.p<b.p?a:b);
+        note.innerHTML='<b>'+best.th.name+'</b> needs about <b>'+Estimate(best.p).toFixed(1)+'</b> throws on average; <b>'+worst.th.name+'</b> needs <b>'+Estimate(worst.p).toFixed(1)+'</b>. Same age, same sex — a small edge in steadiness becomes a real gap in patience.';
+        prog.style.display='none';
+      }
+    }
+    stepOne();
+  }
+  document.getElementById('threeRun').addEventListener('click',run);
+  document.getElementById('threeVolley').addEventListener('click',()=>{
+    const ps=people.map(th=>hitProb(th,{},2500));
+    const pAny=1-ps.reduce((a,p)=>a*(1-p),1);
+    note.innerHTML='🤝 <b>Throwing together:</b> the chance <em>someone</em> connects each round is <b>'+(pAny*100).toFixed(0)+'%</b> — about <b>'+Estimate(pAny).toFixed(1)+'</b> rounds, versus '+Estimate(Math.max(...ps)).toFixed(1)+' for the best of them alone. Teamwork crushes the target faster.';
+  });
+})();
+
+/* ============================================================ FIVE ===== */
+(function five(){
+  const cv=document.getElementById('fiveChart');
+  const tbody=document.querySelector('#fiveTable tbody');
+  function run(){
+    const prog=document.getElementById('fiveProg'); prog.style.display='block';
+    const rows=[]; let i=0;
+    function stepOne(){
+      const th=THROWERS[i]; const p=hitProb(th,{},2500);
+      rows.push({name:th.name+' ('+th.tag.replace(' yr','')+')',color:th.color,e:Estimate(p),p});
+      prog.querySelector('i').style.width=((i+1)/THROWERS.length*100)+'%'; i++;
+      if(i<THROWERS.length) setTimeout(stepOne,16);
+      else{ rows.sort((a,b)=>a.e-b.e); drawBarsExpected(cv,rows);
+        tbody.innerHTML=rows.map(r=>'<tr><td><b style="color:'+r.color+'">'+r.name+'</b></td><td>'+(r.p*100).toFixed(1)+'%</td><td>'+r.e.toFixed(1)+'</td></tr>').join('');
+        prog.style.display='none'; }
+    }
+    stepOne();
+  }
+  document.getElementById('fiveRun').addEventListener('click',run);
+})();
+
+/* ============================================================ METHODS ===== */
+(function methods(){
+  const peopleEl=document.getElementById('methodPeople');
+  const listEl=document.getElementById('methodList');
+  const board=document.querySelector('#methodBoard tbody');
+  const mP=document.getElementById('mP'),mE=document.getElementById('mE'),m90=document.getElementById('m90'),mBar=document.getElementById('mBar');
+  let current=THROWERS[4]; const active=new Set();
+  peopleEl.innerHTML=THROWERS.map((t,i)=>'<button class="btn small '+(i===4?'':'ghost')+'" data-i="'+i+'" style="'+(i===4?'background:'+t.color:'')+'">'+t.name+'</button>').join('');
+  peopleEl.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+    current=THROWERS[+b.dataset.i];
+    peopleEl.querySelectorAll('button').forEach(x=>{x.className='btn small ghost'; x.style.background='';});
+    b.className='btn small'; b.style.background=current.color; update();
+  }));
+  listEl.innerHTML=METHODS.map(m=>'<label class="toggle" data-id="'+m.id+'"><input type="checkbox"><span><span class="tt">'+m.name+'</span><br><span class="td">'+m.desc+'</span></span></label>').join('');
+  listEl.querySelectorAll('.toggle').forEach(t=>{ const id=t.dataset.id; const cb=t.querySelector('input');
+    cb.addEventListener('change',()=>{ if(cb.checked){active.add(id);t.classList.add('on');}else{active.delete(id);t.classList.remove('on');} update(); }); });
+  function combinedMods(ids){ const m={muMul:1,sdSpeedMul:1,sdAngleMul:1,sdTimingMul:1,hitRadiusMul:1};
+    ids.forEach(id=>{ const def=METHODS.find(x=>x.id===id); for(const k in def.mods){ m[k]*= (def.mods[k]); } }); return m; }
+  const BASELINE=18; // strong reference for the bar
+  function update(){
+    const pBase=hitProb(current,{},3000);
+    const mods=combinedMods([...active]);
+    const p=hitProb(current,mods,3000);
+    mP.textContent=(p*100).toFixed(1)+'%'; mE.textContent=Estimate(p).toFixed(1); m90.textContent=throwsFor(p,0.9);
+    mP.style.color=current.color;
+    mBar.style.width=Math.min(100,p*100/0.55*100/100*100)+'%'; // scale: 55% hit ~ full
+    mBar.style.width=Math.min(100,(p/0.55)*100)+'%';
+    // leaderboard: each single method's saving vs current baseline (with nothing on)
+    const rows=METHODS.map(def=>{ const pm=hitProb(current,def.mods,3000);
+      return {name:def.name,e:Estimate(pm),saved:Estimate(pBase)-Estimate(pm)}; });
+    rows.sort((a,b)=>b.saved-a.saved);
+    board.innerHTML=rows.map(r=>{ const good=r.saved>0;
+      return '<tr><td>'+r.name+'</td><td>'+r.e.toFixed(1)+'</td><td style="color:'+(good?'#1f9d57':'#d9534f')+';font-weight:700">'+(good?'−':'+')+Math.abs(r.saved).toFixed(1)+'</td></tr>'; }).join('');
+  }
+  update();
+})();
+
+/* ============================================================ STATS ===== */
+(function stats(){
+  const cv=document.getElementById('geomChart'); const sP=document.getElementById('sP');
+  const vP=document.getElementById('vP'),gE=document.getElementById('gE'),g90=document.getElementById('g90'),g99=document.getElementById('g99');
+  function draw(){
+    const p=+sP.value/100; vP.textContent=sP.value;
+    gE.textContent=(1/p).toFixed(1); g90.textContent=throwsFor(p,0.9); g99.textContent=throwsFor(p,0.99);
+    const c=cv.getContext('2d'); const dpr=Math.min(devicePixelRatio||1,2);
+    const r=cv.getBoundingClientRect(); cv.width=r.width*dpr; cv.height=r.height*dpr;
+    const W=cv.width,H=cv.height; c.clearRect(0,0,W,H);
+    const padL=40*dpr,padB=34*dpr,padT=14*dpr,padR=12*dpr; const plotW=W-padL-padR, plotH=H-padT-padB;
+    const K=Math.min(40, Math.max(12, throwsFor(p,0.99)+2));
+    const pmf=[]; for(let k=1;k<=K;k++) pmf.push(p*Math.pow(1-p,k-1));
+    const maxY=pmf[0];
+    // cumulative line
+    c.strokeStyle='rgba(0,0,0,.16)'; c.lineWidth=1*dpr; c.beginPath(); c.moveTo(padL,padT); c.lineTo(padL,padT+plotH); c.lineTo(padL+plotW,padT+plotH); c.stroke();
+    const bw=plotW/K;
+    // bars (pmf)
+    pmf.forEach((val,k)=>{ const x=padL+bw*k; const h=val/maxY*plotH;
+      c.fillStyle='rgba(46,111,219,.65)'; c.fillRect(x+1*dpr,padT+plotH-h,bw-2*dpr,h); });
+    // cumulative curve
+    let cum=0; c.strokeStyle='#ff6f59'; c.lineWidth=2.5*dpr; c.beginPath();
+    for(let k=0;k<K;k++){ cum+=pmf[k]; const x=padL+bw*(k+0.5); const y=padT+plotH-cum*plotH;
+      (k===0?c.moveTo:c.lineTo).call(c,x,y); }
+    c.stroke();
+    // 90% marker
+    const k90=throwsFor(p,0.9); if(k90<=K){ const x=padL+bw*(k90-0.5);
+      c.strokeStyle='rgba(31,157,87,.9)'; c.setLineDash([4*dpr,4*dpr]); c.beginPath(); c.moveTo(x,padT); c.lineTo(x,padT+plotH); c.stroke(); c.setLineDash([]);
+      c.fillStyle='#1f9d57'; c.font='700 '+(11*dpr)+'px sans-serif'; c.textAlign='center'; c.fillText('90% by '+k90,x,padT+10*dpr); }
+    c.fillStyle='rgba(0,0,0,.5)'; c.font=(11*dpr)+'px sans-serif'; c.textAlign='center';
+    for(let k=0;k<K;k+=Math.ceil(K/8)){ c.fillText(k+1,padL+bw*(k+0.5),padT+plotH+22*dpr); }
+    c.fillText('number of throws',padL+plotW/2,H-6*dpr);
+    c.save(); c.fillStyle='#ff6f59'; c.textAlign='left'; c.fillText('orange = chance you’ve hit by then',padL+6*dpr,padT+8*dpr); c.restore();
+  }
+  sP.addEventListener('input',draw); addEventListener('resize',draw); draw();
+})();
+
+/* ============================================================ REVEAL ===== */
+const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){e.target.classList.add('in'); io.unobserve(e.target);} }),{threshold:.12});
+document.querySelectorAll('.fade').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>
