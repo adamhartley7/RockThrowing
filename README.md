@@ -23,14 +23,18 @@ The page walks through one idea at a time:
    be the instant you let go), or switch to *Watch a thrower* and let one of the
    cast fire with their own natural wobble — auto-throw to watch the hits trickle in.
 2. **Why it's hard** — the four independent error sources (power, aim, timing,
-   left/right scatter) that shrink the hit window to a few centimetres.
+   left/right scatter) that shrink the hit window to a few centimetres — then an
+   **"anatomy of a miss" scatter**: pick a thrower and watch 600 real throws land
+   as a cloud of dots around the tiny capture disc. The cloud's *shape* shows
+   which gremlin dominates (wide = loose timing, tall = scattered aim).
 3. **Five throwers** — three 20-year-old men (already very different from each
    other → *genetic variability inside one group*), then a 10-year-old boy and a
    20-year-old woman join. Re-roll everyone's genetics to draw a fresh population.
 4. **So… how many throws?** — each throw is a coin-flip with tiny probability *p*,
    so "throws until first hit" follows a **geometric distribution**. Live table of
-   *p*, expected throws (1/*p*), and the throws needed for 50% / 95% confidence,
-   plus a probability-vs-throws chart.
+   *p*, expected throws (1/*p*), and the throws needed for 50% / 95% confidence, a
+   probability-vs-throws chart, and a **throws-to-hit histogram** whose mean and
+   median markers sit apart — a visceral lesson in why a skewed "average" misleads.
 5. **How to need fewer throws** — toggle accuracy methods (deliberate practice, a
    spotter calling the lead, matched rocks, computing the lead, striking at the
    apex, technique coaching) and watch the predicted throws collapse. A leaderboard
@@ -52,13 +56,29 @@ The page walks through one idea at a time:
   approach within the capture radius (a slider — loosen it to be kind, tighten it
   for the true challenge).
 - **Statistics:** thousands of simulated throws estimate *p*; geometric-distribution
-  math turns that into expected throws and confidence horizons.
+  math turns that into expected throws and confidence horizons. The heavy
+  Monte-Carlo runs in a **Web Worker** (built at runtime from the inlined engine, so
+  it's the same code — with a synchronous fallback if Workers are unavailable), so
+  the page never janks while it recomputes.
 
 The demographic numbers (arm speed, aim/timing variability by age and sex) are
 grounded approximations chosen for intuition and clarity — **population averages,
-not individual destiny.** This is a teaching toy, not a biomechanics-grade
+not individual destiny.** They're anchored to throwing sports-science: untrained
+adults throw roughly 20–29 m/s (men) and 13–20 m/s (women); the overarm "throwing
+gap" is mostly body size rather than technique (van den Tillaar 2019; PMC5313487);
+and accurate-release timing windows collapse to milliseconds as distance grows
+(Calvin 1983; Hore et al. 1996). This is a teaching toy, not a biomechanics-grade
 simulator. Everything is computed live in your browser; the whole engine is inlined
 at the bottom of `index.html`, ready to be tinkered with.
+
+## Accessibility
+
+Built to be usable by everyone: honours `prefers-reduced-motion` (the animated
+river freezes to a single static frame and the hero stops auto-throwing — a
+throw you trigger still animates), full keyboard operation with a visible
+high-contrast focus ring, `aria-pressed` toggles and `aria-valuetext` sliders, a
+screen-reader live region mirroring the arena's hit tally, a skip link, decorative
+emoji hidden from assistive tech, and WCAG-AA text contrast throughout.
 
 ## Run it locally
 
@@ -75,7 +95,11 @@ xdg-open index.html  # Linux
 3. Pick your branch and the **`/ (root)`** folder, then **Save**.
 4. Wait a moment and visit `https://<you>.github.io/<repo>/`.
 
-An empty `.nojekyll` file is included so Pages serves the static file as-is.
+An empty `.nojekyll` file is included so Pages serves the static file as-is. A
+1200×630 **`og-image.png`** is included for rich link previews; the social/canonical
+`<meta>` tags in `index.html` point at `https://adamhartley7.github.io/rockthrowing/`
+— if your Pages URL differs, update those `og:url` / `og:image` / `canonical` values
+to match (and regenerate `og-image.png` by screenshotting the hero at 1200×630).
 
 ## License
 

@@ -5,9 +5,37 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Rock, Meet Rock — the riverside science of hitting a thrown stone with a thrown stone</title>
 <meta name="description" content="An interactive, riverside-themed explainer on the absurd difficulty of hitting a rock in mid-air with a second rock — genetics, statistics, and the methods that actually help." />
+<meta name="author" content="Adam Hartley" />
+<meta name="robots" content="index, follow" />
+<meta name="color-scheme" content="light" />
+
+<!-- Canonical + browser UI accent -->
+<link rel="canonical" href="https://adamhartley7.github.io/rockthrowing/" />
+<meta name="theme-color" content="#7ec8f0" />
+
+<!-- Open Graph -->
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Rock, Meet Rock" />
+<meta property="og:title" content="Rock, Meet Rock — hitting a thrown stone with a thrown stone" />
+<meta property="og:description" content="An interactive riverside explainer on why hitting a rock in mid-air with a second rock is so gloriously hard — real physics, statistics, and the techniques that help." />
+<meta property="og:url" content="https://adamhartley7.github.io/rockthrowing/" />
+<meta property="og:image" content="https://adamhartley7.github.io/rockthrowing/og-image.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="A sunny riverside scene where one rock arcs over the water toward another thrown rock." />
+<meta property="og:locale" content="en_US" />
+
+<!-- Twitter -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Rock, Meet Rock — hitting a thrown stone with a thrown stone" />
+<meta name="twitter:description" content="Interactive riverside explainer: why catching a rock in mid-air with another rock is so hard — physics + statistics, computed live in your browser." />
+<meta name="twitter:image" content="https://adamhartley7.github.io/rockthrowing/og-image.png" />
+<meta name="twitter:image:alt" content="A sunny riverside scene where one rock arcs over the water toward another thrown rock." />
+
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪨</text></svg>" />
 <style>
 /* ============================================================================
    Rock, Meet Rock — riverside-on-a-sunny-day theme
@@ -21,6 +49,8 @@
   --ink:#173a4a; --ink-soft:#3c6173;
   --paper:#fbf3e4; --paper-2:#fff;
   --accent:#ff7a59; --accent-2:#1f9e8e;
+  --accent-ink:#c2410c;        /* darker accent that passes WCAG AA as text */
+  --focus:#0c4a5e;             /* high-contrast focus ring */
   --shadow:0 14px 40px rgba(13,60,80,.16);
   --shadow-sm:0 6px 18px rgba(13,60,80,.12);
   --radius:20px;
@@ -32,12 +62,28 @@
 html{scroll-behavior:smooth}
 body{
   margin:0; font-family:var(--font-body); color:var(--ink);
+  overflow-x:hidden;
   background:
     radial-gradient(1200px 500px at 80% -10%, #fff5d6 0%, transparent 60%),
     linear-gradient(180deg,#eaf7fb 0%, #f4fbf6 40%, #fbf6e6 100%);
   line-height:1.6; -webkit-font-smoothing:antialiased;
 }
-em{font-style:normal;color:var(--accent);font-weight:700}
+em{font-style:normal;color:var(--accent-ink);font-weight:700}
+
+/* visually-hidden utility (screen-reader only) + skip link */
+.visually-hidden{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;
+  overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
+.skip-link:focus{position:fixed;left:12px;top:12px;width:auto;height:auto;margin:0;
+  clip:auto;clip-path:none;z-index:60;background:var(--focus);color:#fff;
+  padding:.6em 1em;border-radius:10px;text-decoration:none;font-weight:700}
+
+/* keyboard focus — themed high-contrast ring (was missing everywhere) */
+:where(a,button,select,input,.pick,.chip,.mode-btn,.team-btn):focus-visible{
+  outline:3px solid var(--focus); outline-offset:2px; border-radius:10px;
+}
+input[type=range]:focus-visible{outline:3px solid var(--focus); outline-offset:3px}
+input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px rgba(12,74,94,.45), var(--shadow-sm)}
+input[type=range]:focus-visible::-moz-range-thumb{box-shadow:0 0 0 4px rgba(12,74,94,.45), var(--shadow-sm)}
 strong{color:var(--ink)}
 h1,h2,h3{font-family:var(--font-display);line-height:1.1;color:var(--ink)}
 code{background:#173a4a12;padding:.1em .4em;border-radius:6px;font-size:.9em}
@@ -123,9 +169,10 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
   box-shadow:var(--shadow-sm);transition:transform .15s, box-shadow .15s, background .15s}
 .btn:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
 .btn:active{transform:translateY(0)}
-.btn-primary{background:linear-gradient(135deg,var(--accent),var(--sun-hot));color:#fff}
-.btn-ghost{background:transparent;box-shadow:none;border:2px solid #173a4a22;color:var(--ink-soft)}
-.btn.running{background:linear-gradient(135deg,var(--accent-2),#34c0a8);color:#fff}
+/* darkened gradients so white text clears WCAG AA (the old ones were ~2.6:1) */
+.btn-primary{background:linear-gradient(135deg,#e2502e,#cf6a12);color:#fff}
+.btn-ghost{background:transparent;box-shadow:none;border:2px solid #173a4a3a;color:var(--ink-soft)}
+.btn.running{background:linear-gradient(135deg,#177a6e,#1f9e8e);color:#fff}
 
 /* ---------- CARDS ---------- */
 .card-grid{display:grid;gap:18px}
@@ -157,7 +204,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .stat-bar .track{height:8px;border-radius:999px;background:#173a4a14;overflow:hidden}
 .stat-bar .fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--c),var(--sun))}
 .stat-bar .val{font-weight:800;color:var(--ink);text-align:left}
-.cast-card .verdict{margin-top:.7rem;font-weight:800;font-size:.95rem;color:var(--c)}
+.cast-card .verdict{margin-top:.7rem;font-weight:800;font-size:.95rem;color:var(--ink)}
 
 /* ---------- STATS ---------- */
 .stats-layout{display:grid;grid-template-columns:1.05fr .95fr;gap:24px;align-items:start}
@@ -186,7 +233,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .picker-label select{font-family:var(--font-body);font-weight:700;font-size:1rem;padding:.4em .8em;
   border-radius:12px;border:2px solid #173a4a22;background:#fff;color:var(--ink);margin-left:.5em}
 .method-chips{display:flex;flex-direction:column;gap:10px}
-.chip{display:flex;gap:.8rem;align-items:flex-start;text-align:left;border:2px solid #173a4a18;background:#fff;
+.chip{display:flex;gap:.8rem;align-items:flex-start;text-align:left;border:2px solid #173a4a40;background:#fff;
   border-radius:16px;padding:.7rem .9rem;cursor:pointer;transition:.16s;font-family:var(--font-body)}
 .chip:hover{border-color:var(--accent-2)}
 .chip.on{border-color:var(--accent-2);background:linear-gradient(135deg,#eafaf6,#fff);box-shadow:var(--shadow-sm)}
@@ -198,7 +245,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .chip.on .ctick{background:var(--accent-2);border-color:var(--accent-2)}
 .method-summary{margin-top:1.1rem;padding:1rem;border-radius:16px;background:linear-gradient(135deg,#fff7e6,#fff);
   font-weight:700;border:1px dashed #ffb13b88}
-.method-summary b{color:var(--accent)}
+.method-summary b{color:var(--accent-ink)}
 
 /* ---------- TEAM ---------- */
 .team-readout{background:var(--paper-2);border-radius:var(--radius);padding:1.4rem;box-shadow:var(--shadow-sm)}
@@ -208,10 +255,19 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .team-readout .lab small{display:block;font-weight:600;color:var(--ink-soft)}
 .team-readout .num{font-family:var(--font-display);font-weight:700;font-size:1.6rem;color:var(--accent-2)}
 
+/* ---------- VIZ BLOCKS (histogram + miss cloud) ---------- */
+.viz-block{margin-top:1.6rem}
+.viz-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:.8rem}
+.viz-head h3{margin:0;font-size:1.2rem;flex:1 1 auto}
+.viz-head .picker-label{margin:0}
+.viz-block .chart-card{padding:1rem}
+#miss-chart{max-width:520px;margin:0 auto}
+
 /* ---------- FOOTER ---------- */
 .site-footer{max-width:1120px;margin:3rem auto 0;padding:2.5rem 22px;color:var(--ink-soft);
   border-top:1px solid #173a4a18;text-align:center}
-.site-footer .muted{opacity:.7;font-size:.9rem}
+.site-footer p{max-width:760px;margin:0 auto .8rem}
+.site-footer .muted{opacity:.75;font-size:.86rem}
 
 /* ---------- RESPONSIVE ---------- */
 @media (max-width:880px){
@@ -219,20 +275,34 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
   .card-grid.three{grid-template-columns:1fr}
   .stats-layout,.methods-layout,.team-layout{grid-template-columns:1fr}
 }
+@media (max-width:560px){
+  /* sliders must be allowed to shrink or they overflow ~360px viewports */
+  .slider{min-width:0;flex:1 1 100%}
+  .control-row.sliders{flex-direction:column;gap:1rem}
+  /* lift the HUD out of the small canvas so it doesn't bury the action */
+  .arena-wrap{overflow:visible}
+  .arena-hud{position:static;margin:.6rem 0 0;justify-content:flex-start;gap:8px}
+  .hud-stat{flex:1 1 auto;min-width:0}
+  .viz-head{flex-direction:column;align-items:flex-start;gap:8px}
+}
 @media (max-width:520px){
   .card-grid.four{grid-template-columns:1fr}
   .section{padding:4rem 0 2rem}
-  .hud-stat{min-width:60px;padding:.35rem .5rem}
   .hud-stat span{font-size:1.1rem}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
+  *,*::before,*::after{
+    animation-duration:.001ms !important; animation-iteration-count:1 !important;
+    transition-duration:.001ms !important; scroll-behavior:auto !important;
+  }
 }
 
 </style>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪨</text></svg>" />
 </head>
 <body>
+
+<a class="skip-link visually-hidden" href="#arena">Skip to the interactive arena</a>
 
 <!-- ===================== HERO ===================== -->
 <header class="hero">
@@ -266,20 +336,22 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
   </div>
 
   <div class="arena-wrap">
-    <canvas id="arena-canvas"></canvas>
+    <canvas id="arena-canvas" role="img"
+      aria-label="Animated river scene: a thrown rock arcs toward a falling target rock."></canvas>
     <div class="arena-hud">
       <div class="hud-stat"><span id="hud-throws">0</span><label>throws</label></div>
       <div class="hud-stat"><span id="hud-hits">0</span><label>hits</label></div>
       <div class="hud-stat"><span id="hud-rate">0%</span><label>hit rate</label></div>
       <div class="hud-stat"><span id="hud-closest">—</span><label>best near-miss</label></div>
     </div>
-    <div id="arena-flash" class="arena-flash"></div>
+    <div id="arena-flash" class="arena-flash" aria-hidden="true"></div>
   </div>
+  <p id="arena-status" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></p>
 
   <div class="arena-controls">
-    <div class="mode-toggle">
-      <button class="btn mode-btn active" data-mode="play">🎮 You aim it</button>
-      <button class="btn mode-btn" data-mode="watch">👀 Watch a thrower</button>
+    <div class="mode-toggle" role="group" aria-label="Arena mode">
+      <button type="button" class="btn mode-btn active" data-mode="play" aria-pressed="true" aria-controls="play-panel">🎮 You aim it</button>
+      <button type="button" class="btn mode-btn" data-mode="watch" aria-pressed="false" aria-controls="watch-panel">👀 Watch a thrower</button>
     </div>
 
     <!-- PLAY MODE: aim rock #2 yourself -->
@@ -287,11 +359,14 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
       <p class="mode-hint">Line up the orange arc with the falling stone — then nail the <em>timing</em>. The dot shows where Rock&nbsp;#1 will be the instant you let go.</p>
       <div class="control-row sliders">
         <label class="slider"><span>Throwing power <small id="lab-power">24&nbsp;m/s</small></span>
-          <input id="aim-power" type="range" min="10" max="34" step="0.5" value="24" /></label>
+          <input id="aim-power" type="range" min="10" max="34" step="0.5" value="24"
+            aria-label="Throwing power" aria-valuetext="24 metres per second" /></label>
         <label class="slider"><span>Launch angle <small id="lab-angle">52°</small></span>
-          <input id="aim-angle" type="range" min="15" max="80" step="1" value="52" /></label>
+          <input id="aim-angle" type="range" min="15" max="80" step="1" value="52"
+            aria-label="Launch angle" aria-valuetext="52 degrees" /></label>
         <label class="slider"><span>Release delay <small id="lab-delay">0.45&nbsp;s</small></span>
-          <input id="aim-delay" type="range" min="0" max="1.6" step="0.02" value="0.45" /></label>
+          <input id="aim-delay" type="range" min="0" max="1.6" step="0.02" value="0.45"
+            aria-label="Release delay" aria-valuetext="0.45 seconds" /></label>
       </div>
       <div class="control-row">
         <button id="btn-launch" class="btn btn-primary">🪨 Throw rock #2</button>
@@ -301,7 +376,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 
     <!-- WATCH MODE: a chosen thrower fires with their own wobble -->
     <div id="watch-panel" hidden>
-      <div class="thrower-picker" id="thrower-picker" role="tablist" aria-label="Choose a thrower"></div>
+      <div class="thrower-picker" id="thrower-picker" role="group" aria-label="Choose a thrower"></div>
       <div class="control-row">
         <button id="btn-throw" class="btn btn-primary">🪨 Throw one</button>
         <button id="btn-auto" class="btn">▶ Auto-throw</button>
@@ -313,7 +388,8 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
       <label class="slider">
         <span>How forgiving counts as a “hit”
           <small id="cr-label">22&nbsp;cm</small></span>
-        <input id="slider-cr" type="range" min="8" max="45" value="22" />
+        <input id="slider-cr" type="range" min="8" max="45" value="22"
+          aria-label="Hit tolerance" aria-valuetext="22 centimetres" />
         <small class="hint">A real rock-on-rock clip is tiny. Loosen it to be kind; tighten it for the true challenge.</small>
       </label>
     </div>
@@ -327,12 +403,27 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
     <p>You are not aiming at the rock. You are aiming at where the rock <em>will be</em>, and four independent gremlins are nudging your throw off course:</p>
   </div>
   <div class="card-grid four">
-    <div class="mini-card"><div class="mini-ico">💪</div><h3>Power wobble</h3><p>No two throws leave your hand at exactly the same speed. A few percent of error and the rock lands a body-length short or long.</p></div>
-    <div class="mini-card"><div class="mini-ico">📐</div><h3>Aim scatter</h3><p>A 2° error over 15&nbsp;metres is already half a metre of miss — and the rock is the size of your fist.</p></div>
-    <div class="mini-card"><div class="mini-ico">⏱️</div><h3>Release timing</h3><p>Let go a heartbeat early or late and the whole “lead” is wrong. The target has already moved on.</p></div>
-    <div class="mini-card"><div class="mini-ico">↔️</div><h3>Left / right scatter</h3><p>Even a perfect arc can drift sideways. In 3‑D you have to be right in two planes at once.</p></div>
+    <div class="mini-card"><div class="mini-ico" aria-hidden="true">💪</div><h3>Power wobble</h3><p>No two throws leave your hand at exactly the same speed. A few percent of error and the rock lands a body-length short or long.</p></div>
+    <div class="mini-card"><div class="mini-ico" aria-hidden="true">📐</div><h3>Aim scatter</h3><p>A 2° error over 15&nbsp;metres is already half a metre of miss — and the rock is the size of your fist.</p></div>
+    <div class="mini-card"><div class="mini-ico" aria-hidden="true">⏱️</div><h3>Release timing</h3><p>Let go a heartbeat early or late and the whole “lead” is wrong. The target has already moved on. The accurate-release window collapses roughly eight-fold every time the distance doubles.</p></div>
+    <div class="mini-card"><div class="mini-ico" aria-hidden="true">↔️</div><h3>Left / right scatter</h3><p>Even a perfect arc can drift sideways. In 3‑D you have to be right in two planes at once.</p></div>
   </div>
   <p class="aside">Stack those together and a clean hit lives inside a window only a few centimetres wide, open for a fraction of a second. The wonder isn’t that it’s rare — it’s that it ever happens at all.</p>
+
+  <!-- Anatomy of a miss: scatter cloud -->
+  <div class="viz-block">
+    <div class="viz-head">
+      <h3>See a miss, up close</h3>
+      <label class="picker-label">Thrower:
+        <select id="miss-thrower"></select>
+      </label>
+      <button id="btn-miss-run" class="btn btn-ghost">🎲 Re-run the throws</button>
+    </div>
+    <div class="chart-card">
+      <canvas id="miss-chart"></canvas>
+    </div>
+    <p class="chart-legend" id="miss-note"></p>
+  </div>
 </section>
 
 <!-- ===================== CAST ===================== -->
@@ -348,9 +439,9 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
     </p>
   </div>
   <div class="cast-toolbar">
-    <div class="team-toggle">
-      <button class="btn team-btn active" data-team="3">The original 3 men</button>
-      <button class="btn team-btn" data-team="5">All 5 throwers</button>
+    <div class="team-toggle" role="group" aria-label="How many throwers">
+      <button type="button" class="btn team-btn active" data-team="3" aria-pressed="true">The original 3 men</button>
+      <button type="button" class="btn team-btn" data-team="5" aria-pressed="false">All 5 throwers</button>
     </div>
     <button id="btn-reroll" class="btn btn-ghost">🧬 Re-roll everyone’s genetics</button>
   </div>
@@ -367,7 +458,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
       “How many throws until the first hit?” is then a textbook
       <strong>geometric distribution</strong>: on average you need <strong>1&nbsp;/&nbsp;p</strong>
       throws, but luck has a long tail. Below is each thrower’s estimated
-      <em>p</em> (from 6,000 simulated throws) and what it implies.
+      <em>p</em> (from 7,000 simulated throws) and what it implies.
     </p>
   </div>
   <div class="stats-layout">
@@ -382,6 +473,20 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
       <canvas id="prob-chart"></canvas>
       <p class="chart-legend" id="prob-legend"></p>
     </div>
+  </div>
+
+  <!-- Throws-to-hit histogram -->
+  <div class="viz-block">
+    <div class="viz-head">
+      <h3>The shape of the wait — throws until first hit</h3>
+      <label class="picker-label">Thrower:
+        <select id="hist-thrower"></select>
+      </label>
+    </div>
+    <div class="chart-card">
+      <canvas id="hist-chart"></canvas>
+    </div>
+    <p class="chart-legend" id="hist-note"></p>
   </div>
 </section>
 
@@ -437,9 +542,9 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 <section class="section">
   <div class="section-head"><h2>7 · What the river taught us</h2></div>
   <div class="card-grid three">
-    <div class="mini-card"><div class="mini-ico">🧬</div><h3>People differ — a lot</h3><p>Three men the same age spanned a 3× range in throws needed. Add a child and a woman and the spread only widens. “Average human” is a fiction at the individual mats.</p></div>
-    <div class="mini-card"><div class="mini-ico">🎯</div><h3>Fix the loudest gremlin</h3><p>Practice and technique help nearly everyone; a spotter only helps people whose <em>timing</em> is the problem. Measure first, then train.</p></div>
-    <div class="mini-card"><div class="mini-ico">📉</div><h3>Rarity is just small p</h3><p>Nothing here is magic — just a tiny probability per throw, compounded. Shrink the miss, raise <em>p</em>, and the long tail of throws melts away.</p></div>
+    <div class="mini-card"><div class="mini-ico" aria-hidden="true">🧬</div><h3>People differ — a lot</h3><p>Three men the same age spanned a 3× range in throws needed. Add a child and a woman and the spread only widens. “Average human” is a fiction at the individual mats.</p></div>
+    <div class="mini-card"><div class="mini-ico" aria-hidden="true">🎯</div><h3>Fix the loudest gremlin</h3><p>Practice and technique help nearly everyone; a spotter only helps people whose <em>timing</em> is the problem. Measure first, then train.</p></div>
+    <div class="mini-card"><div class="mini-ico" aria-hidden="true">📉</div><h3>Rarity is just small p</h3><p>Nothing here is magic — just a tiny probability per throw, compounded. Shrink the miss, raise <em>p</em>, and the long tail of throws melts away.</p></div>
   </div>
   <p class="aside">Now go enjoy the river. The rocks can wait. 🏊‍♀️</p>
 </section>
@@ -447,10 +552,12 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 </main>
 
 <footer class="site-footer">
-  <p>Built as an open, hackable explainer in a single <code>index.html</code> — no build step, no dependencies. Every number is computed live in your browser by the physics &amp; statistics engine inlined at the bottom of this file: just projectile motion, an interception solver, and a Monte-Carlo sampler. Numbers are grounded approximations tuned for intuition, not a biomechanics-grade simulator.</p>
+  <p>Built as an open, hackable explainer in a single <code>index.html</code> — no build step, no dependencies. Every number is computed live in your browser by the physics &amp; statistics engine inlined at the bottom of this file: projectile motion, an interception solver, a Monte-Carlo sampler, and a Web Worker to keep it smooth. Numbers are grounded approximations tuned for intuition, not a biomechanics-grade simulator.</p>
+  <p class="muted">Throw-speed and accuracy figures are population <em>averages</em> with huge individual overlap — not destiny. They’re anchored to throwing sports-science: untrained adults throw roughly 20–29&nbsp;m/s (men) and 13–20&nbsp;m/s (women), the sex “throwing gap” is mostly body size rather than technique (van den Tillaar 2019; PMC5313487), and accurate-release timing windows fall to milliseconds as distance grows (Calvin 1983; Hore et&nbsp;al. 1996).</p>
   <p class="muted">Made for the joy of a sunny afternoon by the water.</p>
 </footer>
-<script>
+
+<script id="rock-engine">
 /* ===== core.js ===== */
 /* =============================================================================
  *  core.js  —  The physics & statistics engine
@@ -595,12 +702,15 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
     const S = aim.speed * (1 + rng.gauss() * err.speedSigma);
     const theta = aim.theta + rng.gauss() * err.angleSigma + err.angleBias;
     const tau = aim.tau + rng.gauss() * err.timeSigma;
-    const lateralMiss = Math.abs(rng.gauss()) * err.lateralSigma * aim.range;
+    const lateralOff = rng.gauss() * err.lateralSigma * aim.range;  // signed
+    const lateralMiss = Math.abs(lateralOff);                       // magnitude for hit test
 
     const vx = S * Math.cos(theta);
     const vy = S * Math.sin(theta);
 
-    let best = Infinity;
+    // Track the closest-approach sample so we can report SIGNED miss
+    // components (along-track / across-arc) for the "anatomy of a miss" view.
+    let best = Infinity, bRx = 0, bRy = 0, bTx = 0, bTy = 0, bTvx = 0, bTvy = 0;
     const tEnd = Math.min(TARGET_LAND_T, tau + 6.0);
     for (let t = tau; t <= tEnd; t += DT) {
       const u = t - tau;
@@ -610,10 +720,38 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
       const tg = targetState(t);
       if (!tg.alive) continue;
       const d = Math.hypot(rx - tg.x, ry - tg.y);
-      if (d < best) best = d;
+      if (d < best) { best = d; bRx = rx; bRy = ry; bTx = tg.x; bTy = tg.y; bTvx = tg.vx; bTvy = tg.vy; }
     }
     const closest = Math.hypot(best, lateralMiss);
-    return { hit: closest <= captureRadius, closest };
+    // Decompose the in-plane miss into along-track (timing/lead) and
+    // across-arc (aim/power), using the target's velocity as the local frame.
+    const sp = Math.hypot(bTvx, bTvy) || 1;
+    const tx = bTvx / sp, ty = bTvy / sp;       // along-track unit vector
+    const nx = -ty, ny = tx;                     // across-arc (in-plane normal)
+    const dxm = bRx - bTx, dym = bRy - bTy;
+    const along = dxm * tx + dym * ty;
+    const across = dxm * nx + dym * ny;
+    return {
+      hit: closest <= captureRadius, closest,
+      miss: { along, across, lateral: lateralOff },
+    };
+  }
+
+  /* ---- Sample many throws, returning the signed miss of each --------------
+   * Powers the "anatomy of a miss" scatter. Uses the SAME aim/error model as
+   * runMonteCarlo, so the cloud and the statistics are the same experiment. */
+  function sampleMisses(err, captureRadius, n, seed) {
+    const aimSolve = solveIntercept(err.speed, err.tau);
+    if (!aimSolve) return { reachable: false, points: [], hits: 0 };
+    const aim = { speed: err.speed, theta: aimSolve.theta, tau: err.tau, range: aimSolve.range };
+    const rng = makeRng(seed || 9001);
+    const points = []; let hits = 0;
+    for (let i = 0; i < n; i++) {
+      const r = simulateThrow(aim, err, captureRadius, rng);
+      if (r.hit) hits++;
+      points.push({ along: r.miss.along, lateral: r.miss.lateral, across: r.miss.across, hit: r.hit });
+    }
+    return { reachable: true, points, hits, n };
   }
 
   /* ---- Monte-Carlo over many throws ---------------------------------------*/
@@ -655,13 +793,12 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
   const Core = {
     G, WATER_Y, MATS, TARGET_LAUNCH, TARGET_LAND_T, TARGET_SPEED, TARGET_ANGLE,
     targetState, makeRng, solveIntercept, simulateThrow, runMonteCarlo,
-    probWithin, throwsForConfidence,
+    sampleMisses, probWithin, throwsForConfidence,
   };
 
   global.RockCore = Core;
   if (typeof module !== 'undefined' && module.exports) module.exports = Core;
 })(typeof window !== 'undefined' ? window : globalThis);
-
 
 /* ===== people.js ===== */
 /* =============================================================================
@@ -691,12 +828,15 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
   const GROUPS = {
     male20: {
       label: '20-yr-old male',
-      mean: { speed: 26, tau: 0.16, speedSigma: 0.045, angleSigma: 0.038, timeSigma: 0.055, lateralSigma: 0.034 },
+      // ~54 mph mean: solid recreational arm (untrained adult males ~45-65 mph).
+      mean: { speed: 24, tau: 0.16, speedSigma: 0.045, angleSigma: 0.038, timeSigma: 0.055, lateralSigma: 0.034 },
       sd:   { speed: 3.0, tau: 0.02, speedSigma: 0.010, angleSigma: 0.010, timeSigma: 0.012, lateralSigma: 0.008 },
     },
     female20: {
       label: '20-yr-old female',
-      mean: { speed: 20, tau: 0.16, speedSigma: 0.040, angleSigma: 0.030, timeSigma: 0.050, lateralSigma: 0.030 },
+      // ~40 mph mean: the documented overarm "throwing gap" is mostly body size,
+      // not technique — with large overlap between individuals.
+      mean: { speed: 18, tau: 0.16, speedSigma: 0.040, angleSigma: 0.030, timeSigma: 0.050, lateralSigma: 0.030 },
       sd:   { speed: 2.4, tau: 0.02, speedSigma: 0.010, angleSigma: 0.009, timeSigma: 0.012, lateralSigma: 0.008 },
     },
     boy10: {
@@ -715,7 +855,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
       params: { speed: 25, tau: 0.15, speedSigma: 0.035, angleSigma: 0.026, timeSigma: 0.045, lateralSigma: 0.026, angleBias: 0 } },
     { id: 'marcus', name: 'Marcus', group: 'male20',   joins: 3, color: '#d1495b', emoji: '🧍‍♂️',
       desc: 'Cannon for an arm, but sprays it around — high power, loose aim.',
-      params: { speed: 29, tau: 0.16, speedSigma: 0.055, angleSigma: 0.046, timeSigma: 0.060, lateralSigma: 0.040, angleBias: 0.01 } },
+      params: { speed: 27, tau: 0.16, speedSigma: 0.055, angleSigma: 0.046, timeSigma: 0.060, lateralSigma: 0.040, angleBias: 0.01 } },
     { id: 'jonah',  name: 'Jonah',  group: 'male20',   joins: 3, color: '#e3a008', emoji: '🧑',
       desc: 'Average everywhere, but uncanny sense of timing the release.',
       params: { speed: 24, tau: 0.14, speedSigma: 0.045, angleSigma: 0.040, timeSigma: 0.030, lateralSigma: 0.034, angleBias: 0 } },
@@ -789,8 +929,8 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
   global.RockPeople = People;
   if (typeof module !== 'undefined' && module.exports) module.exports = People;
 })(typeof window !== 'undefined' ? window : globalThis);
-
-
+</script>
+<script>
 /* ===== charts.js ===== */
 /* ============================================================================
    charts.js — tiny dependency-free canvas charts (HiDPI aware)
@@ -935,9 +1075,132 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
     });
   }
 
-  global.RockCharts = { barChart, probCurves, teamBars };
-})(typeof window !== 'undefined' ? window : globalThis);
+  /* ---- Throws-to-hit histogram: the geometric distribution, drawn ----------
+   * P(N=k) = (1-p)^(k-1) * p. We draw the exact pmf (deterministic, no extra
+   * Monte-Carlo noise) and mark the mean (1/p) and the median, which sit apart
+   * because the distribution is right-skewed — the whole teaching point. */
+  function histogram(canvas, p, color) {
+    const cssH = 260;
+    const { ctx, w, h } = setup(canvas, cssH);
+    const padL = 14, padR = 14, padT = 16, padB = 40;
+    const plotW = w - padL - padR, plotH = h - padT - padB;
+    if (!(p > 0)) {
+      ctx.fillStyle = '#3c6173'; ctx.font = '700 15px ' + FONT;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('This thrower can’t reach the arc — no hit is possible.', w / 2, h / 2);
+      return;
+    }
+    const mean = 1 / p;
+    const median = Math.max(1, Math.ceil(Math.log(0.5) / Math.log(1 - p)));
+    // cover ~99% of the mass, clamp so tiny-p doesn't explode the axis
+    let kMax = Math.ceil(Math.log(0.01) / Math.log(1 - p));
+    const clamped = kMax > 60;
+    kMax = Math.min(60, Math.max(8, kMax));
+    const bins = Math.min(kMax, 30);
+    const binW = kMax / bins;
+    const x = k => padL + (k / kMax) * plotW;
+    // precompute probability mass per bin, then normalise by the tallest bin
+    const mass = [];
+    for (let b = 0; b < bins; b++) {
+      const k0 = b * binW, k1 = (b + 1) * binW;
+      let m = 0;
+      for (let k = Math.floor(k0) + 1; k <= Math.ceil(k1); k++) {
+        if (k > k0 && k <= k1 + 1e-9 && k >= 1) m += Math.pow(1 - p, k - 1) * p;
+      }
+      mass.push(m);
+    }
+    const massMax = Math.max(...mass, 1e-9);
+    for (let b = 0; b < bins; b++) {
+      const barH = (mass[b] / massMax) * plotH;
+      const bx = x(b * binW), bw = x((b + 1) * binW) - bx - 2;
+      const yTop = padT + plotH - barH;
+      const grad = ctx.createLinearGradient(0, yTop, 0, padT + plotH);
+      grad.addColorStop(0, color || '#1f9e8e'); grad.addColorStop(1, '#ffd56b');
+      ctx.fillStyle = grad;
+      roundRect(ctx, bx, yTop, Math.max(2, bw), barH, 4); ctx.fill();
+    }
+    // axis baseline + x labels
+    ctx.strokeStyle = '#173a4a22'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(padL, padT + plotH); ctx.lineTo(w - padR, padT + plotH); ctx.stroke();
+    ctx.fillStyle = '#3c6173'; ctx.font = '600 11px ' + FONT;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    for (let g = 0; g <= kMax; g += Math.max(1, Math.round(kMax / 6))) ctx.fillText(g, x(g), padT + plotH + 7);
+    ctx.fillText('throws until first hit' + (clamped ? ' (axis capped at 60)' : ''), w / 2, h - 13);
+    // mean + median markers
+    const marker = (k, col, label, dash) => {
+      if (k > kMax) return;
+      ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.setLineDash(dash || []);
+      ctx.beginPath(); ctx.moveTo(x(k), padT - 2); ctx.lineTo(x(k), padT + plotH); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = col; ctx.font = '800 12px ' + FONT;
+      ctx.textAlign = x(k) > w - 70 ? 'right' : 'left'; ctx.textBaseline = 'top';
+      ctx.fillText(label, x(k) + (x(k) > w - 70 ? -4 : 4), padT + 1);
+    };
+    marker(median, '#1f9e8e', 'median ' + median, [5, 4]);
+    marker(mean, '#d1495b', 'mean ' + Math.round(mean), []);
+  }
 
+  /* ---- "Anatomy of a miss" scatter -----------------------------------------
+   * Each dot is one simulated throw, placed by its SIGNED miss relative to the
+   * target: x = along-track (timing/lead), y = left/right scatter. The central
+   * disc is the capture radius. The cloud is almost always far bigger than the
+   * disc — which is exactly why p is small. */
+  function missCloud(canvas, data, captureRadius, color) {
+    const cssH = 320;
+    const { ctx, w, h } = setup(canvas, cssH);
+    if (!data.reachable || !data.points.length) {
+      ctx.fillStyle = '#3c6173'; ctx.font = '700 15px ' + FONT;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('This thrower can’t reach the arc.', w / 2, h / 2);
+      return;
+    }
+    const cx = w / 2, cy = h / 2;
+    // scale so ~3 sigma of the spread fits; floor on capture radius visibility
+    let sAlong = 0, sLat = 0;
+    for (const pt of data.points) { sAlong += pt.along * pt.along; sLat += pt.lateral * pt.lateral; }
+    sAlong = Math.sqrt(sAlong / data.points.length);
+    sLat = Math.sqrt(sLat / data.points.length);
+    const spread = Math.max(2.8 * Math.max(sAlong, sLat), captureRadius * 3);
+    const half = Math.min(w, h) / 2 - 14;
+    const scale = half / spread;
+    // crosshair
+    ctx.strokeStyle = '#173a4a18'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(14, cy); ctx.lineTo(w - 14, cy); ctx.moveTo(cx, 14); ctx.lineTo(cx, h - 14); ctx.stroke();
+    // capture disc
+    ctx.fillStyle = (color || '#1f9e8e') + '22';
+    ctx.strokeStyle = color || '#1f9e8e'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(cx, cy, captureRadius * scale, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // points: misses first (translucent), hits on top
+    const draw = (hit) => {
+      for (const pt of data.points) {
+        if (pt.hit !== hit) continue;
+        let px = cx + pt.along * scale, py = cy - pt.lateral * scale;
+        const clx = Math.max(8, Math.min(w - 8, px)), cly = Math.max(8, Math.min(h - 8, py));
+        const edge = (clx !== px || cly !== py);
+        ctx.globalAlpha = edge ? 0.25 : (hit ? 0.95 : 0.5);
+        ctx.fillStyle = hit ? '#1f9e8e' : '#d1495b';
+        ctx.beginPath(); ctx.arc(clx, cly, hit ? 3 : 2.2, 0, Math.PI * 2); ctx.fill();
+      }
+    };
+    draw(false); draw(true); ctx.globalAlpha = 1;
+    // labels + tick at capture radius
+    ctx.fillStyle = '#3c6173'; ctx.font = '700 12px ' + FONT;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+    ctx.fillText('← released early   ·   timing / lead   ·   released late →', cx, h - 4);
+    ctx.save(); ctx.translate(12, cy); ctx.rotate(-Math.PI / 2);
+    ctx.textBaseline = 'top'; ctx.fillText('← left      left / right scatter      right →', 0, 0); ctx.restore();
+    // scale tick: capture radius in cm
+    ctx.fillStyle = color || '#1f9e8e'; ctx.font = '800 12px ' + FONT;
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(Math.round(captureRadius * 100) + ' cm', cx + captureRadius * scale + 6, cy - captureRadius * scale - 2);
+    // hit count
+    ctx.fillStyle = '#173a4a'; ctx.font = '800 13px ' + FONT;
+    ctx.textAlign = 'right'; ctx.textBaseline = 'top';
+    ctx.fillText(data.hits + ' / ' + data.n + ' inside the disc', w - 12, 10);
+  }
+
+  global.RockCharts = { barChart, probCurves, teamBars, histogram, missCloud };
+})(typeof window !== 'undefined' ? window : globalThis);
 
 /* ===== scene.js ===== */
 /* ============================================================================
@@ -980,11 +1243,27 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
       this.timeAcc = 0;
       this.flashEl = document.getElementById('arena-flash');
 
+      this.reduceMotion = global.matchMedia &&
+        global.matchMedia('(prefers-reduced-motion: reduce)').matches;
       this.resize();
       global.addEventListener('resize', () => this.resize());
-      this._raf = requestAnimationFrame(t => this.loop(t));
       this.last = performance.now();
-      if (this.hero) this.scheduleHeroThrow(800);
+      if (this.reduceMotion) {
+        // No ambient motion, no rAF idle, no hero auto-throw: render one frame.
+        // A user-initiated throw still animates to completion via _ensureLoop().
+        this.draw();
+      } else {
+        this._raf = requestAnimationFrame(t => this.loop(t));
+        if (this.hero) this.scheduleHeroThrow(800);
+      }
+    }
+
+    // Under reduced motion the steady loop is parked; restart a short burst so
+    // an explicit throw the user asked for still animates, then re-parks.
+    _ensureLoop() {
+      if (this._raf || !this.reduceMotion) return;
+      this.last = performance.now();
+      this._raf = requestAnimationFrame(t => this.loop(t));
     }
 
     resize() {
@@ -1030,6 +1309,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 
     /* ---- a deterministic throw the PLAYER aims by hand (no random error) ---- */
     startManual(speed, angleDeg, tau, color) {
+      this._ensureLoop();
       const theta = angleDeg * Math.PI / 180;
       this._commit(speed, theta, tau, 0, true, color || '#ff7a59');
     }
@@ -1100,19 +1380,23 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
       }, delay);
     }
 
-    throwOnce() { if (!this.round || this.round.resolved) this.startRound(); }
-    setAuto(on) { this.auto = on; if (on && (!this.round || this.round.resolved)) this.startRound(); }
+    throwOnce() { this._ensureLoop(); if (!this.round || this.round.resolved) this.startRound(); }
+    setAuto(on) { this.auto = on; if (on) { this._ensureLoop(); if (!this.round || this.round.resolved) this.startRound(); } }
 
     /* ---- main loop ---- */
     loop(now) {
       const dt = Math.min(0.05, (now - this.last) / 1000); this.last = now;
       this.update(dt);
       this.draw();
+      // Under reduced motion, run only while a throw is in flight, then park.
+      if (this.reduceMotion && !this.round) { this._raf = null; return; }
       this._raf = requestAnimationFrame(t => this.loop(t));
     }
 
     update(dt) {
-      this.timeAcc += dt;
+      // Freeze ambient time under reduced motion so rays/water/clouds/birds/
+      // swimmers hold still; an active round uses its own r.t and still plays.
+      if (!this.reduceMotion) this.timeAcc += dt;
       for (const c of this.clouds) { c.x += c.v * dt; if (c.x > 1.2) c.x = -0.2; }
       for (const b of this.birds) { b.x += b.v * dt; if (b.x > 1.15) { b.x = -0.15; b.y = 0.1 + Math.random() * 0.2; } }
       // particles
@@ -1412,25 +1696,83 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
   global.RockScene = { Scene };
 })(typeof window !== 'undefined' ? window : globalThis);
 
-
 /* ===== app.js ===== */
 /* ============================================================================
    app.js — wires the DOM controls to the engine (core.js) and the scene.
+
+   Heavy Monte-Carlo work is offloaded to a Web Worker built at runtime from
+   the <script id="rock-engine"> text (so the worker runs the EXACT same engine
+   — one source of truth). If Workers are unavailable or error out, every call
+   transparently falls back to running synchronously on the main thread, so
+   correctness never depends on the worker.
    ========================================================================== */
 (function () {
   'use strict';
   const Core = window.RockCore, P = window.RockPeople, Charts = window.RockCharts, S = window.RockScene;
 
-  const MC_N = 5000;              // Monte-Carlo throws per person for statistics
+  const MC_N = 7000;             // Monte-Carlo throws per person for statistics
+  const MISS_N = 600;            // throws drawn for the "anatomy of a miss" cloud
   let people = P.PEOPLE.map(p => ({ ...p, params: { ...p.params } }));
   let team = 3;                  // 3 men, or all 5
   let captureRadius = 0.22;      // metres
   let selectedId = 'theo';
   let statsCache = {};           // id -> MC result
-  const cssVar = (el, k, v) => el.style.setProperty(k, v);
 
   const activePeople = () => people.filter(p => p.joins <= team);
   const byId = id => people.find(p => p.id === id);
+
+  /* ---------------- Compute layer: worker with sync fallback --------------- */
+  let worker = null, ridc = 0;
+  const pending = new Map();     // rid -> { resolve, fallback }
+  (function initWorker() {
+    try {
+      const engineSrc = document.getElementById('rock-engine').textContent;
+      const glue = `
+        self.onmessage = function (e) {
+          var m = e.data, C = self.RockCore;
+          if (m.type === 'mc') {
+            var out = {};
+            for (var i = 0; i < m.jobs.length; i++) {
+              var j = m.jobs[i];
+              out[j.key] = C.runMonteCarlo(null, j.err, j.cr, j.n, j.seed);
+            }
+            self.postMessage({ rid: m.rid, results: out });
+          } else if (m.type === 'miss') {
+            self.postMessage({ rid: m.rid, result: C.sampleMisses(m.err, m.cr, m.n, m.seed) });
+          }
+        };`;
+      const blob = new Blob([engineSrc + '\n' + glue], { type: 'text/javascript' });
+      worker = new Worker(URL.createObjectURL(blob));
+      worker.onmessage = e => {
+        const job = pending.get(e.data.rid);
+        if (!job) return;
+        pending.delete(e.data.rid);
+        job.resolve(e.data.results !== undefined ? e.data.results : e.data.result);
+      };
+      worker.onerror = () => {                 // degrade gracefully, once
+        worker = null;
+        pending.forEach(job => job.resolve(job.fallback()));
+        pending.clear();
+      };
+    } catch (_) { worker = null; }
+  })();
+
+  function mc(jobs) {            // jobs: [{key, err, cr, n, seed}] -> Promise<{key:result}>
+    const fallback = () => {
+      const out = {};
+      for (const j of jobs) out[j.key] = Core.runMonteCarlo(null, j.err, j.cr, j.n, j.seed);
+      return out;
+    };
+    if (!worker) return Promise.resolve(fallback());
+    const rid = ++ridc;
+    return new Promise(res => { pending.set(rid, { resolve: res, fallback }); worker.postMessage({ type: 'mc', rid, jobs }); });
+  }
+  function missCompute(err, cr, n, seed) {
+    const fallback = () => Core.sampleMisses(err, cr, n, seed);
+    if (!worker) return Promise.resolve(fallback());
+    const rid = ++ridc;
+    return new Promise(res => { pending.set(rid, { resolve: res, fallback }); worker.postMessage({ type: 'miss', rid, err, cr, n, seed }); });
+  }
 
   /* ---------------- Hero ---------------- */
   const hero = new S.Scene(document.getElementById('hero-canvas'), { hero: true });
@@ -1442,8 +1784,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
     onResult: (hit, closest) => {
       tally.throws++;
       if (hit) tally.hits++;
-      if (!hit && closest < tally.best) tally.best = closest;
-      if (hit) tally.best = Math.min(tally.best, closest);
+      else if (closest < tally.best) tally.best = closest;   // "best near-miss" = misses only
       updateHud();
     },
   });
@@ -1451,15 +1792,23 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
     selectedId = id;
     const p = byId(id);
     arena.setThrower({ params: p.params, color: p.color, emoji: p.emoji });
-    document.querySelectorAll('.pick').forEach(b => b.classList.toggle('active', b.dataset.id === id));
+    document.querySelectorAll('.pick').forEach(b => {
+      const on = b.dataset.id === id;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
   }
   function updateHud() {
     document.getElementById('hud-throws').textContent = tally.throws;
     document.getElementById('hud-hits').textContent = tally.hits;
-    document.getElementById('hud-rate').textContent =
-      tally.throws ? Math.round(tally.hits / tally.throws * 100) + '%' : '0%';
-    document.getElementById('hud-closest').textContent =
-      tally.best === Infinity ? '—' : Math.round(tally.best * 100) + ' cm';
+    const rate = tally.throws ? Math.round(tally.hits / tally.throws * 100) : 0;
+    document.getElementById('hud-rate').textContent = rate + '%';
+    const best = tally.best === Infinity ? '—' : Math.round(tally.best * 100) + ' cm';
+    document.getElementById('hud-closest').textContent = best;
+    const status = document.getElementById('arena-status');
+    if (status) status.textContent =
+      `${tally.throws} throws, ${tally.hits} hits, ${rate}% hit rate` +
+      (tally.best === Infinity ? '.' : `, best near-miss ${Math.round(tally.best * 100)} centimetres.`);
   }
 
   function buildPicker() {
@@ -1467,8 +1816,9 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
     wrap.innerHTML = '';
     activePeople().forEach(p => {
       const b = document.createElement('button');
-      b.className = 'pick'; b.dataset.id = p.id; b.style.color = p.color;
-      b.innerHTML = `<span class="av" style="background:${p.color}">${p.emoji}</span>${p.name}`;
+      b.type = 'button'; b.className = 'pick'; b.dataset.id = p.id; b.style.color = p.color;
+      b.setAttribute('aria-pressed', 'false');
+      b.innerHTML = `<span class="av" aria-hidden="true" style="background:${p.color}">${p.emoji}</span>${p.name}`;
       b.onclick = () => setArenaThrower(p.id);
       wrap.appendChild(b);
     });
@@ -1483,7 +1833,11 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
   let mode = 'play';
   function setMode(m) {
     mode = m;
-    document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === m));
+    document.querySelectorAll('.mode-btn').forEach(b => {
+      const on = b.dataset.mode === m;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
     playPanel.hidden = m !== 'play';
     watchPanel.hidden = m !== 'watch';
     arena.setAuto(false);
@@ -1508,6 +1862,9 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
     document.getElementById('lab-power').innerHTML = (+aimPower.value).toFixed(1) + '&nbsp;m/s';
     document.getElementById('lab-angle').textContent = aimAngle.value + '°';
     document.getElementById('lab-delay').innerHTML = (+aimDelay.value).toFixed(2) + '&nbsp;s';
+    aimPower.setAttribute('aria-valuetext', (+aimPower.value).toFixed(1) + ' metres per second');
+    aimAngle.setAttribute('aria-valuetext', aimAngle.value + ' degrees');
+    aimDelay.setAttribute('aria-valuetext', (+aimDelay.value).toFixed(2) + ' seconds');
     if (mode === 'play') arena.setManualPreview(aimVals());
   }
   [aimPower, aimAngle, aimDelay].forEach(s => s.oninput = updatePreview);
@@ -1516,12 +1873,13 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
     arena.startManual(a.speed, a.angleDeg, a.tau, PLAYER_COLOR);
   };
   document.getElementById('btn-perfect').onclick = () => {
-    // pick a strong arm and let the engine solve the exact lead, then set sliders
+    // let the engine solve the exact lead; round only for the slider display
     const sol = Core.solveIntercept(+aimPower.value, +aimDelay.value);
     if (!sol) { arena.showFlash('too weak — add power', false); return; }
-    aimAngle.value = Math.round(sol.theta * 180 / Math.PI);
+    const exactDeg = sol.theta * 180 / Math.PI;
+    aimAngle.value = Math.round(exactDeg);
     updatePreview();
-    arena.startManual(+aimPower.value, +aimAngle.value, +aimDelay.value, '#1f9e8e');
+    arena.startManual(+aimPower.value, exactDeg, +aimDelay.value, '#1f9e8e');
   };
 
   document.getElementById('btn-throw').onclick = () => arena.throwOnce();
@@ -1539,16 +1897,17 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
   crSlider.oninput = () => {
     captureRadius = +crSlider.value / 100;
     document.getElementById('cr-label').textContent = crSlider.value + ' cm';
+    crSlider.setAttribute('aria-valuetext', crSlider.value + ' centimetres');
     arena.setCaptureRadius(captureRadius);
     debounceStats();
   };
 
   /* ---------------- Cast cards ---------------- */
   const STAT_DEFS = [
-    { k: 'speed', label: 'Arm power', min: 8, max: 34 },
-    { k: 'angleSigma', label: 'Aim', min: 0.07, max: 0.018, inv: true },
-    { k: 'timeSigma', label: 'Timing', min: 0.16, max: 0.02, inv: true },
-    { k: 'speedSigma', label: 'Consistency', min: 0.10, max: 0.02, inv: true },
+    { k: 'speed', label: 'Arm power', min: 8, max: 36 },
+    { k: 'angleSigma', label: 'Aim', min: 0.07, max: 0.018 },        // reversed: lower σ → fuller bar
+    { k: 'timeSigma', label: 'Timing', min: 0.16, max: 0.02 },
+    { k: 'speedSigma', label: 'Consistency', min: 0.10, max: 0.02 },
   ];
   function buildCast() {
     const grid = document.getElementById('cast-grid');
@@ -1573,7 +1932,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
         ? `≈ ${fmt(st.expected)} throws to first hit`
         : `Can’t reach the arc 😬`;
       card.innerHTML = `
-        <div class="who"><div class="ava">${p.emoji}</div>
+        <div class="who"><div class="ava" aria-hidden="true">${p.emoji}</div>
           <div><h3>${p.name}</h3><small>${groupLabel}</small></div></div>
         <p class="desc">${p.desc}</p>
         ${bars}
@@ -1592,18 +1951,20 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 
   document.querySelectorAll('.team-btn').forEach(b => {
     b.onclick = () => {
-      document.querySelectorAll('.team-btn').forEach(x => x.classList.remove('active'));
-      b.classList.add('active');
+      document.querySelectorAll('.team-btn').forEach(x => {
+        const on = x === b;
+        x.classList.toggle('active', on);
+        x.setAttribute('aria-pressed', String(on));
+      });
       team = +b.dataset.team;
-      buildPicker(); buildCast(); recomputeStats(); populateMethodThrower();
+      buildPicker(); buildCast(); recomputeStats(); populatePickers(); renderMissCloud();
     };
   });
   document.getElementById('btn-reroll').onclick = () => {
     const fresh = P.rollGenetics((Math.random() * 1e9) | 0);
     people = fresh.map(p => ({ ...p, params: { ...p.params } }));
-    setArenaThrower(selectedId);
-    arena.setThrower({ ...arena.thrower, params: byId(selectedId).params });
-    buildCast(); recomputeStats(); populateMethodThrower();
+    if (mode === 'watch') setArenaThrower(selectedId);   // only watch mode shows a named thrower
+    buildCast(); recomputeStats(); populatePickers(); renderMissCloud();
   };
 
   /* ---------------- Statistics ---------------- */
@@ -1613,15 +1974,20 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
     if (n >= 10) return Math.round(n) + '';
     return n.toFixed(1);
   }
-  function recomputeStats() {
+  let statsGen = 0;
+  async function recomputeStats() {
+    const gen = ++statsGen;
+    const aps = activePeople();
+    const jobs = aps.map(p => ({ key: p.id, err: p.params, cr: captureRadius, n: MC_N, seed: 4242 }));
+    const results = await mc(jobs);
+    if (gen !== statsGen) return;                 // a newer request superseded us
     statsCache = {};
-    activePeople().forEach(p => {
-      statsCache[p.id] = Core.runMonteCarlo(p, p.params, captureRadius, MC_N, 4242);
-    });
+    aps.forEach(p => { statsCache[p.id] = results[p.id]; });
     renderStatsTable();
     renderProbChart();
     renderTeam();
     buildCast();
+    renderHistogram();
   }
   function renderStatsTable() {
     const tb = document.querySelector('#stats-table tbody');
@@ -1629,7 +1995,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
     activePeople().forEach(p => {
       const st = statsCache[p.id];
       const tr = document.createElement('tr');
-      if (!st.reachable) {
+      if (!st || !st.reachable) {
         tr.innerHTML = `<td><span class="nm"><span class="dot" style="background:${p.color}"></span>${p.name}</span></td>
           <td class="unreach">unreachable</td><td class="unreach">never</td><td>—</td><td>—</td>`;
       } else {
@@ -1644,28 +2010,74 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
     });
   }
   function renderProbChart() {
-    const series = activePeople().filter(p => statsCache[p.id].reachable)
+    const series = activePeople().filter(p => statsCache[p.id] && statsCache[p.id].reachable)
       .map(p => ({ p: statsCache[p.id].p, color: p.color }));
-    const exps = activePeople().map(p => statsCache[p.id].expected).filter(e => e !== Infinity);
+    const exps = activePeople().map(p => statsCache[p.id] && statsCache[p.id].expected)
+      .filter(e => e && e !== Infinity);
     const maxK = Math.min(260, Math.max(24, Math.ceil((Math.max(...exps, 8)) * 2.4)));
     Charts.probCurves(document.getElementById('prob-chart'), series, maxK);
     document.getElementById('prob-legend').innerHTML = activePeople()
       .map(p => `<span class="lg"><i style="background:${p.color}"></i>${p.name}</span>`).join('');
   }
 
+  /* ---------------- Throws-to-hit histogram ---------------- */
+  let histId = 'sam';            // the kid shows the most dramatic mean-vs-median skew
+  function renderHistogram() {
+    if (!activePeople().some(p => p.id === histId)) histId = activePeople()[0].id;
+    const p = byId(histId), st = statsCache[p.id];
+    Charts.histogram(document.getElementById('hist-chart'), st ? st.p : 0, p.color);
+    const note = document.getElementById('hist-note');
+    if (note) {
+      if (st && st.reachable) {
+        const mean = Math.round(st.expected);
+        const med = Core.throwsForConfidence(st.p, 0.5);
+        note.innerHTML = `For <strong>${p.name}</strong>, half the time a hit comes within ` +
+          `<strong>${med}</strong> throws (median), yet the <strong>average is ${mean}</strong> — ` +
+          `dragged out by the unlucky right-hand tail. Skew is why “average” can mislead.`;
+      } else {
+        note.innerHTML = `<strong>${p.name}</strong> can’t reach the arc at this tolerance, so there’s no distribution to draw.`;
+      }
+    }
+  }
+
+  /* ---------------- Anatomy of a miss (scatter) ---------------- */
+  let missId = 'marcus';        // wide, loose cloud — a vivid example
+  let missGen = 0;
+  async function renderMissCloud() {
+    if (!activePeople().some(p => p.id === missId)) missId = activePeople()[0].id;
+    const gen = ++missGen;
+    const p = byId(missId);
+    const data = await missCompute(p.params, captureRadius, MISS_N, 9001);
+    if (gen !== missGen) return;
+    Charts.missCloud(document.getElementById('miss-chart'), data, captureRadius, p.color);
+    const note = document.getElementById('miss-note');
+    if (note) {
+      note.innerHTML = data.reachable
+        ? `Each dot is one real throw by <strong>${p.name}</strong>; the disc is the ${Math.round(captureRadius * 100)} cm ` +
+          `we’re calling a hit. <strong>${data.hits} of ${data.n}</strong> land inside. The cloud’s shape tells you ` +
+          `which gremlin dominates — wide left-to-right means loose timing; tall means scattered aim.`
+        : `<strong>${p.name}</strong> can’t reach the arc at this tolerance.`;
+    }
+  }
+
   /* ---------------- Methods ---------------- */
   let methodThrowerId = 'marcus';
   const activeMethods = new Set();
-  function populateMethodThrower() {
-    const sel = document.getElementById('method-thrower');
-    sel.innerHTML = '';
-    activePeople().forEach(p => {
-      const o = document.createElement('option');
-      o.value = p.id; o.textContent = `${p.name} — ${P.GROUPS[p.group].label}`;
-      sel.appendChild(o);
+  function populatePickers() {
+    [['method-thrower', () => methodThrowerId, v => methodThrowerId = v],
+     ['hist-thrower', () => histId, v => histId = v],
+     ['miss-thrower', () => missId, v => missId = v]].forEach(([id, get, set]) => {
+      const sel = document.getElementById(id);
+      if (!sel) return;
+      sel.innerHTML = '';
+      activePeople().forEach(p => {
+        const o = document.createElement('option');
+        o.value = p.id; o.textContent = `${p.name} — ${P.GROUPS[p.group].label}`;
+        sel.appendChild(o);
+      });
+      if (!activePeople().some(p => p.id === get())) set(activePeople()[0].id);
+      sel.value = get();
     });
-    if (!activePeople().some(p => p.id === methodThrowerId)) methodThrowerId = activePeople()[0].id;
-    sel.value = methodThrowerId;
     renderMethods();
   }
   function buildMethodChips() {
@@ -1673,38 +2085,47 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
     wrap.innerHTML = '';
     P.METHODS.forEach(m => {
       const c = document.createElement('button');
-      c.className = 'chip'; c.dataset.id = m.id;
-      c.innerHTML = `<span class="cico">${m.icon}</span>
+      c.type = 'button'; c.className = 'chip'; c.dataset.id = m.id;
+      c.setAttribute('aria-pressed', 'false');
+      c.innerHTML = `<span class="cico" aria-hidden="true">${m.icon}</span>
         <span class="ctxt"><b>${m.name}</b><span>${m.desc}</span></span>
-        <span class="ctick">✓</span>`;
+        <span class="ctick" aria-hidden="true">✓</span>`;
       c.onclick = () => {
-        c.classList.toggle('on');
-        activeMethods.has(m.id) ? activeMethods.delete(m.id) : activeMethods.add(m.id);
+        const on = !c.classList.contains('on');
+        c.classList.toggle('on', on);
+        c.setAttribute('aria-pressed', String(on));
+        on ? activeMethods.add(m.id) : activeMethods.delete(m.id);
         renderMethods();
       };
       wrap.appendChild(c);
     });
   }
   document.getElementById('method-thrower').onchange = e => { methodThrowerId = e.target.value; renderMethods(); };
+  document.getElementById('hist-thrower').onchange = e => { histId = e.target.value; renderHistogram(); };
+  document.getElementById('miss-thrower').onchange = e => { missId = e.target.value; renderMissCloud(); };
+  document.getElementById('btn-miss-run').onclick = () => renderMissCloud();
 
-  function renderMethods() {
+  let methodGen = 0;
+  async function renderMethods() {
+    const gen = ++methodGen;
     const p = byId(methodThrowerId);
-    const base = Core.runMonteCarlo(p, p.params, captureRadius, MC_N, 77);
-    // single-method efficacy bars
+    const jobs = [{ key: '__base', err: p.params, cr: captureRadius, n: MC_N, seed: 77 }];
+    P.METHODS.forEach(m => jobs.push({ key: m.id, err: P.applyMethods(p.params, [m.id]), cr: captureRadius, n: MC_N, seed: 77 }));
+    jobs.push({ key: '__combo', err: P.applyMethods(p.params, [...activeMethods]), cr: captureRadius, n: MC_N, seed: 77 });
+    const r = await mc(jobs);
+    if (gen !== methodGen) return;
+    const base = r.__base;
     const bars = P.METHODS.map(m => {
-      const params = P.applyMethods(p.params, [m.id]);
-      const r = Core.runMonteCarlo(p, params, captureRadius, MC_N, 77);
+      const rr = r[m.id];
       let reduce = 0;
-      if (base.reachable && r.reachable && base.expected > 0)
-        reduce = Math.max(0, (base.expected - r.expected) / base.expected);
-      if (!base.reachable && r.reachable) reduce = 1;     // newly possible at all
+      if (base.reachable && rr.reachable && base.expected > 0)
+        reduce = Math.max(0, (base.expected - rr.expected) / base.expected);
+      if (!base.reachable && rr.reachable) reduce = 1;     // newly possible at all
       return { label: `${m.icon} ${m.name}`, value: reduce, color: p.color, id: m.id };
     }).sort((a, b) => b.value - a.value);
     Charts.barChart(document.getElementById('method-chart'), bars);
 
-    // combined summary for the currently toggled set
-    const combo = P.applyMethods(p.params, [...activeMethods]);
-    const after = Core.runMonteCarlo(p, combo, captureRadius, MC_N, 77);
+    const after = r.__combo;
     const sum = document.getElementById('method-summary');
     const baseTxt = base.reachable ? fmt(base.expected) : 'never (can’t reach)';
     if (activeMethods.size === 0) {
@@ -1712,7 +2133,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
         `Switch on some techniques above to see that number drop.`;
     } else {
       const afterTxt = after.reachable ? fmt(after.expected) : 'still never';
-      let pct = (base.reachable && after.reachable)
+      const pct = (base.reachable && after.reachable)
         ? Math.round((1 - after.expected / base.expected) * 100) : null;
       sum.innerHTML = `With <b>${activeMethods.size}</b> method${activeMethods.size > 1 ? 's' : ''} on, ` +
         `<b>${p.name}</b> goes from about <b>${baseTxt}</b> to <b>${afterTxt}</b> throws` +
@@ -1722,28 +2143,25 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 
   /* ---------------- Team ---------------- */
   function renderTeam() {
-    // cumulative teams in the order people joined the river
     const order = [...activePeople()].sort((a, b) => a.joins - b.joins || a.name.localeCompare(b.name));
-    const labels = [];
     const points = [];
-    let cum = [];
+    const cum = [];
     order.forEach((p, i) => {
       cum.push(p);
-      const ps = cum.map(x => statsCache[x.id]).filter(s => s.reachable).map(s => s.p);
+      const ps = cum.map(x => statsCache[x.id]).filter(s => s && s.reachable).map(s => s.p);
       const pRound = 1 - ps.reduce((acc, pi) => acc * (1 - pi), 1);
       const rounds = pRound > 0 ? 1 / pRound : Infinity;
-      points.push({ label: `${i + 1}${i + 1 === cum.length && p.joins === 5 ? ' (+' + p.name + ')' : ''}`,
+      points.push({ label: `${i + 1}${p.joins === 5 ? ' (+' + p.name + ')' : ''}`,
         rounds: rounds === Infinity ? 0 : rounds, n: i + 1 });
     });
     Charts.teamBars(document.getElementById('team-chart'), points);
 
-    // readout: solo best vs whole team
     const ro = document.getElementById('team-readout');
-    const psAll = order.map(x => statsCache[x.id]).filter(s => s.reachable).map(s => s.p);
+    const psAll = order.map(x => statsCache[x.id]).filter(s => s && s.reachable).map(s => s.p);
     const pTeam = 1 - psAll.reduce((a, pi) => a * (1 - pi), 1);
     const bestSolo = order.reduce((b, p) => {
       const s = statsCache[p.id];
-      return (s.reachable && s.p > (b.p || 0)) ? { p: s.p, name: p.name } : b;
+      return (s && s.reachable && s.p > (b.p || 0)) ? { p: s.p, name: p.name } : b;
     }, {});
     ro.innerHTML = `
       <div class="row"><span class="lab">Best lone thrower<small>${bestSolo.name || '—'}, firing solo</small></span>
@@ -1756,18 +2174,24 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 
   /* ---------------- debounce + boot ---------------- */
   let statsTimer = null;
-  function debounceStats() { clearTimeout(statsTimer); statsTimer = setTimeout(() => { recomputeStats(); renderMethods(); }, 180); }
+  function debounceStats() {
+    clearTimeout(statsTimer);
+    statsTimer = setTimeout(() => { recomputeStats(); renderMethods(); renderMissCloud(); }, 180);
+  }
+
+  // initial value text for the sliders
+  crSlider.setAttribute('aria-valuetext', crSlider.value + ' centimetres');
 
   buildPicker();
   buildMethodChips();
   buildCast();
   recomputeStats();
-  populateMethodThrower();
+  populatePickers();
+  renderMissCloud();
   updateHud();
   updatePreview();
   setMode('play');
 })();
-
 </script>
 </body>
 </html>
